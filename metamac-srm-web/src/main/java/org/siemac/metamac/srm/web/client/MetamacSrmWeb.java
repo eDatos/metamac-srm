@@ -14,9 +14,11 @@ import org.siemac.metamac.srm.web.shared.organisation.GetDefaultMaintainerResult
 import org.siemac.metamac.sso.client.MetamacPrincipal;
 import org.siemac.metamac.web.common.client.MetamacSecurityEntryPoint;
 import org.siemac.metamac.web.common.client.gin.MetamacWebGinjector;
+import org.siemac.metamac.web.common.client.utils.ApplicationEditionLanguages;
 import org.siemac.metamac.web.common.client.utils.WaitingAsyncCallback;
 
 import com.google.gwt.core.client.GWT;
+import com.google.gwt.user.client.Command;
 
 /**
  * Entry point classes define <code>onModuleLoad()</code>.
@@ -29,7 +31,6 @@ public class MetamacSrmWeb extends MetamacSecurityEntryPoint {
 
     private static MetamacPrincipal            principal;
     private static SrmWebConstants             constants;
-    private static SrmWebCoreMessages          coreMessages;
     private static SrmWebMessages              messages;
 
     private static OrganisationMetamacDto      defaultMaintainer;
@@ -45,6 +46,16 @@ public class MetamacSrmWeb extends MetamacSecurityEntryPoint {
 
     @Override
     protected void onBeforeLoadApplication() {
+        ApplicationEditionLanguages.registerMessages(SrmEnumBundle.ENUM_BUNDLE, ginjector.getDispatcher(), new Command() {
+
+            @Override
+            public void execute() {
+                continueLoadApplication();
+            }
+        });
+    }
+
+    private void continueLoadApplication() {
         ginjector.getDispatcher().execute(new GetDefaultMaintainerAction(), new WaitingAsyncCallback<GetDefaultMaintainerResult>() {
 
             @Override
@@ -76,13 +87,6 @@ public class MetamacSrmWeb extends MetamacSecurityEntryPoint {
             constants = (SrmWebConstants) GWT.create(SrmWebConstants.class);
         }
         return constants;
-    }
-
-    public static SrmWebCoreMessages getCoreMessages() {
-        if (coreMessages == null) {
-            coreMessages = (SrmWebCoreMessages) GWT.create(SrmWebCoreMessages.class);
-        }
-        return coreMessages;
     }
 
     public static SrmWebMessages getMessages() {

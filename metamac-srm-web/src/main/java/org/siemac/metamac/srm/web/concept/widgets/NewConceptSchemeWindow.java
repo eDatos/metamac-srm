@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.concept.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.core.common.dto.InternationalStringDto;
 import org.siemac.metamac.srm.core.concept.dto.ConceptSchemeMetamacDto;
 import org.siemac.metamac.srm.core.concept.enume.domain.ConceptSchemeTypeEnum;
@@ -19,7 +21,6 @@ import org.siemac.metamac.web.common.client.widgets.actions.PaginatedAction;
 import org.siemac.metamac.web.common.client.widgets.actions.SearchPaginatedAction;
 import org.siemac.metamac.web.common.client.widgets.form.CustomDynamicForm;
 import org.siemac.metamac.web.common.client.widgets.form.fields.CustomButtonItem;
-import org.siemac.metamac.web.common.client.widgets.form.fields.RequiredSelectItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.RequiredTextItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.SearchExternalPaginatedItem;
 
@@ -55,8 +56,9 @@ public class NewConceptSchemeWindow extends CustomWindow {
         RequiredTextItem nameItem = new RequiredTextItem(ConceptSchemeDS.NAME, getConstants().nameableArtefactName());
         nameItem.setWidth(FORM_ITEM_CUSTOM_WIDTH);
 
-        RequiredSelectItem type = new RequiredSelectItem(ConceptSchemeDS.TYPE, getConstants().conceptSchemeType());
-        type.setValueMap(CommonUtils.getConceptSchemeTypeHashMap());
+        I18nSelectItem type = new I18nSelectItem(ConceptSchemeDS.TYPE, getConstants().conceptSchemeType(), ConceptSchemeTypeEnum.values(), SrmEnumMessages.CONCEPT_SCHEME_TYPE_ENUM_PREFIX);
+        type.setRequired(true);
+        type.setAllowEmptyValue(true);
         type.setWidth(FORM_ITEM_CUSTOM_WIDTH);
         type.addChangedHandler(new ChangedHandler() {
 

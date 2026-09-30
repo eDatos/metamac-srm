@@ -1,5 +1,6 @@
 package org.siemac.metamac.srm.web.dsd.utils;
 
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,32 +30,14 @@ public class CommonUtils extends CommonSharedUtils {
 
     // USAGE STATUS
 
-    public static LinkedHashMap<String, String> getUsageStatusHashMap() {
-        LinkedHashMap<String, String> usageStatusHashMap = new LinkedHashMap<String, String>();
-        usageStatusHashMap.put(new String(), new String());
-        for (UsageStatus u : UsageStatus.values()) {
-            usageStatusHashMap.put(u.toString(), getUsageStatusName(u));
-        }
-        return usageStatusHashMap;
-    }
-
     public static String getUsageStatusName(UsageStatus usageStatus) {
-        return usageStatus != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().usageStatus() + usageStatus.name()) : null;
+        return usageStatus != null ? SrmEnumMessages.getName(SrmEnumMessages.USAGE_STATUS_PREFIX, usageStatus) : null;
     }
 
     // TYPE RELATIONSHIP
 
-    public static LinkedHashMap<String, String> getTypeRelationshipHashMap() {
-        LinkedHashMap<String, String> typeRelationShipHashMap = new LinkedHashMap<String, String>();
-        typeRelationShipHashMap.put(new String(), new String());
-        for (TypeRelathionship t : TypeRelathionship.values()) {
-            typeRelationShipHashMap.put(t.toString(), getTypeRelationshipName(t));
-        }
-        return typeRelationShipHashMap;
-    }
-
     public static String getTypeRelationshipName(TypeRelathionship typeRelationship) {
-        return typeRelationship != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().typeRelationship() + typeRelationship.name()) : null;
+        return typeRelationship != null ? SrmEnumMessages.getName(SrmEnumMessages.TYPE_RELATIONSHIP_PREFIX, typeRelationship) : null;
     }
 
     public static boolean isGroupRelationshipType(String typeRelationship) {
@@ -79,11 +62,11 @@ public class CommonUtils extends CommonSharedUtils {
     }
 
     public static String getTypeDimensionComponentName(TypeDimensionComponent typeDimensionComponentEnum) {
-        return typeDimensionComponentEnum != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().typeDimensionComponent() + typeDimensionComponentEnum.name()) : null;
+        return typeDimensionComponentEnum != null ? SrmEnumMessages.getName(SrmEnumMessages.TYPE_DIMENSION_COMPONENT_PREFIX, typeDimensionComponentEnum) : null;
     }
 
     public static String getSpecialDimensionTypeName(SpecialDimensionTypeEnum specialDimensionTypeEnum) {
-        return specialDimensionTypeEnum != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().specialDimensionTypeEnum() + specialDimensionTypeEnum.name()) : null;
+        return specialDimensionTypeEnum != null ? SrmEnumMessages.getName(SrmEnumMessages.SPECIAL_DIMENSION_TYPE_ENUM_PREFIX, specialDimensionTypeEnum) : null;
     }
 
     public static String getDimensionTypeName(DimensionComponentDto dimensionComponentDto) {
@@ -119,17 +102,8 @@ public class CommonUtils extends CommonSharedUtils {
 
     // DATA ATTRIBUTE TYPE
 
-    public static LinkedHashMap<String, String> getDataAttributeTypeHashMap() {
-        LinkedHashMap<String, String> dataAttributeTypeHasMap = new LinkedHashMap<String, String>();
-        dataAttributeTypeHasMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (SpecialAttributeTypeEnum type : SpecialAttributeTypeEnum.values()) {
-            dataAttributeTypeHasMap.put(type.name(), getSpecialAttributeTypeName(type));
-        }
-        return dataAttributeTypeHasMap;
-    }
-
     public static String getSpecialAttributeTypeName(SpecialAttributeTypeEnum specialAttributeTypeEnum) {
-        return specialAttributeTypeEnum != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().specialAttributeTypeEnum() + specialAttributeTypeEnum.name()) : null;
+        return specialAttributeTypeEnum != null ? SrmEnumMessages.getName(SrmEnumMessages.SPECIAL_ATTRIBUTE_TYPE_ENUM_PREFIX, specialAttributeTypeEnum) : null;
     }
 
     public static SpecialAttributeTypeEnum getSpecialAttributeTypeEnum(String type) {
@@ -144,16 +118,6 @@ public class CommonUtils extends CommonSharedUtils {
     }
 
     // FACET VALUE TYPE
-
-    public static LinkedHashMap<String, String> getDsdFacetValueTypeHashMap() {
-        LinkedHashMap<String, String> facetValueTypeHashMap = new LinkedHashMap<String, String>();
-        facetValueTypeHashMap.put(new String(), new String());
-        for (FacetValueTypeEnum f : FacetFormUtils.getDsdFacetValueTypeEnums()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().facetValueTypeEnum() + f.getName());
-            facetValueTypeHashMap.put(f.toString(), value);
-        }
-        return facetValueTypeHashMap;
-    }
 
     // DTO linkedHashMaps
 

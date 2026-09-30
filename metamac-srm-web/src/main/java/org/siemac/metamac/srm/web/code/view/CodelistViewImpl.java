@@ -3,6 +3,8 @@ package org.siemac.metamac.srm.web.code.view;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getMessages;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.List;
 
 import org.siemac.metamac.core.common.enume.domain.VersionTypeEnum;
@@ -799,9 +801,9 @@ public class CodelistViewImpl extends ViewWithUiHandlers<CodelistUiHandlers> imp
         variable.setShowIfCondition(getVariableFormItemIfFunction());
         RelatedResourceLinkItem staticVariable = new RelatedResourceLinkItem(CodelistDS.VARIABLE_VIEW, getConstants().variable(), getCustomLinkItemNavigationClickHandler());
         staticVariable.setShowIfCondition(getStaticVariableFormItemIfFunction());
-        CustomSelectItem normalizationType = new CustomSelectItem(CodelistDS.NORMALIZATION_TYPE, getConstants().codelistNormalizationType());
+        I18nSelectItem normalizationType = new I18nSelectItem(CodelistDS.NORMALIZATION_TYPE, getConstants().codelistNormalizationType(), NormalizationTypeEnum.values(), SrmEnumMessages.NORMALIZATION_TYPE_ENUM_PREFIX);
         normalizationType.setRequired(true);
-        normalizationType.setValueMap(CommonUtils.getNormalizationTypeHashMap());
+        normalizationType.setAllowEmptyValue(true);
         contentDescriptorsEditionForm.setFields(description, descriptionSource, partial, isExternalReference, isFinal, isRecommended, family, variable, staticVariable, normalizationType);
 
         // PRODUCTION DESCRIPTORS
@@ -822,8 +824,8 @@ public class CodelistViewImpl extends ViewWithUiHandlers<CodelistUiHandlers> imp
         RelatedResourceListItem replaceToCodelists = createReplaceToCodelistsItem();
         RelatedResourceLinkItem replacedByCodelist = new RelatedResourceLinkItem(CodelistDS.REPLACED_BY_CODELIST, getConstants().codelistReplacedByCodelist(),
                 getCustomLinkItemNavigationClickHandler());
-        CustomSelectItem accessType = new CustomSelectItem(CodelistDS.ACCESS_TYPE, getConstants().codelistAccessType());
-        accessType.setValueMap(CommonUtils.getAccessTypeHashMap());
+        I18nSelectItem accessType = new I18nSelectItem(CodelistDS.ACCESS_TYPE, getConstants().codelistAccessType(), AccessTypeEnum.values(), SrmEnumMessages.ACCESS_TYPE_ENUM_PREFIX);
+        accessType.setAllowEmptyValue(true);
 
         CustomSelectItem defaultOrder = new CustomSelectItem(CodelistDS.DEFAULT_ORDER, getConstants().codelistDefaultOrder()); // ValueMap is set in setCodelistOrders method
         CustomSelectItem defaultOpennessLevel = new CustomSelectItem(CodelistDS.DEFAULT_OPENNESS_LEVEL, getConstants().codelistDefaultOpennessLevel()); // ValueMap is set in setCodelistOpennessLevel

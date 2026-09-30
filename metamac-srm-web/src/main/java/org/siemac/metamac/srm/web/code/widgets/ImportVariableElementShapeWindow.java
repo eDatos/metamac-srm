@@ -2,6 +2,9 @@ package org.siemac.metamac.srm.web.code.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.srm.web.shared.code.enums.VariableElementShapeTypeEnum;
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.srm.core.code.dto.VariableDto;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
 import org.siemac.metamac.srm.web.code.utils.CommonUtils;
@@ -10,7 +13,6 @@ import org.siemac.metamac.srm.web.shared.ImportableResourceTypeEnum;
 import org.siemac.metamac.srm.web.shared.utils.SrmSharedTokens;
 import org.siemac.metamac.web.common.client.widgets.ImportResourceWindow;
 import org.siemac.metamac.web.common.client.widgets.InformationLabel;
-import org.siemac.metamac.web.common.client.widgets.form.fields.CustomSelectItem;
 
 import com.smartgwt.client.widgets.form.fields.HiddenItem;
 
@@ -39,9 +41,9 @@ public class ImportVariableElementShapeWindow extends ImportResourceWindow {
         public UploadShapeForm() {
             super(getConstants().variableElementShape());
 
-            CustomSelectItem shapeType = new CustomSelectItem(SrmSharedTokens.UPLOAD_PARAM_VARIABLE_ELEMENT_SHAPE_TYPE, getConstants().variableElementShapeType());
+            I18nSelectItem shapeType = new I18nSelectItem(SrmSharedTokens.UPLOAD_PARAM_VARIABLE_ELEMENT_SHAPE_TYPE, getConstants().variableElementShapeType(), VariableElementShapeTypeEnum.values(), SrmEnumMessages.VARIABLE_ELEMENT_SHAPE_TYPE_ENUM_PREFIX);
             shapeType.setRequired(true);
-            shapeType.setValueMap(CommonUtils.getVariableElementShapeTypeHashMap());
+            shapeType.setAllowEmptyValue(true);
             shapeType.setWidth(100);
 
             HiddenItem fileTypeItem = new HiddenItem(SrmSharedTokens.UPLOAD_PARAM_FILE_TYPE);

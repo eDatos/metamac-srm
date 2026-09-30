@@ -1,5 +1,6 @@
 package org.siemac.metamac.srm.web.client.representation.widgets;
 
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.core.common.util.shared.BooleanUtils;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
 import org.siemac.metamac.srm.web.client.model.ds.RepresentationDS;
@@ -84,8 +85,7 @@ public class StaticFacetForm extends GroupDynamicForm {
         if (facetDto != null) {
             // - FacetValueType
             textTypeHidden.setValue(facetDto.getFacetValue() == null ? null : facetDto.getFacetValue().toString());
-            String value = facetDto.getFacetValue() == null ? null : MetamacSrmWeb.getCoreMessages().getString(
-                    MetamacSrmWeb.getCoreMessages().facetValueTypeEnum() + facetDto.getFacetValue().getName());
+            String value = facetDto.getFacetValue() == null ? null : SrmEnumMessages.getName(SrmEnumMessages.FACET_VALUE_TYPE_ENUM_PREFIX, facetDto.getFacetValue());
             textType.setValue(value);
             // - FacetType
             isSequence.setValue(facetDto.getIsSequenceFT() == null ? null : BooleanWebUtils.getBooleanLabel(BooleanUtils.parseBoolean(facetDto.getIsSequenceFT())));

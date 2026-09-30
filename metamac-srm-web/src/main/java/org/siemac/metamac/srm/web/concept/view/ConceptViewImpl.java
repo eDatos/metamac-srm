@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.concept.view;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,7 +63,6 @@ import org.siemac.metamac.web.common.client.widgets.form.GroupDynamicForm;
 import org.siemac.metamac.web.common.client.widgets.form.fields.CustomSelectItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.MultiLanguageRichTextEditorItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.MultiLanguageTextItem;
-import org.siemac.metamac.web.common.client.widgets.form.fields.RequiredSelectItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.RequiredTextItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.ViewMultiLanguageTextItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.ViewTextItem;
@@ -411,8 +412,9 @@ public class ConceptViewImpl extends ViewWithUiHandlers<ConceptUiHandlers> imple
         // CLASS DESCRIPTORS
         classDescriptorsEditionForm = new GroupDynamicForm(getConstants().formClassDescriptors());
         MultiLanguageRichTextEditorItem derivation = new MultiLanguageRichTextEditorItem(ConceptDS.DERIVATION, getConstants().conceptDerivation());
-        RequiredSelectItem sdmxRelatedArtefact = new RequiredSelectItem(ConceptDS.SDMX_RELATED_ARTEFACT, getConstants().conceptSdmxRelatedArtefact());
-        sdmxRelatedArtefact.setValueMap(CommonUtils.getConceptRoleHashMap());
+        I18nSelectItem sdmxRelatedArtefact = new I18nSelectItem(ConceptDS.SDMX_RELATED_ARTEFACT, getConstants().conceptSdmxRelatedArtefact(), ConceptRoleEnum.values(), SrmEnumMessages.CONCEPT_ROLE_ENUM_PREFIX);
+        sdmxRelatedArtefact.setRequired(true);
+        sdmxRelatedArtefact.setAllowEmptyValue(true);
         sdmxRelatedArtefact.setShowIfCondition(getSdmxRelatedArtefactFormItemIfFunction());
         classDescriptorsEditionForm.setFields(derivation, sdmxRelatedArtefact);
 
@@ -1102,8 +1104,8 @@ public class ConceptViewImpl extends ViewWithUiHandlers<ConceptUiHandlers> imple
     };
 
     private CustomSelectItem createRepresentationTypeItem(String name, String title) {
-        final CustomSelectItem representationType = new CustomSelectItem(RepresentationDS.TYPE, getConstants().representation());
-        representationType.setValueMap(org.siemac.metamac.srm.web.client.utils.CommonUtils.getTypeRepresentationEnumHashMap());
+        final I18nSelectItem representationType = new I18nSelectItem(RepresentationDS.TYPE, getConstants().representation(), RepresentationTypeEnum.values(), SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX);
+        representationType.setAllowEmptyValue(true);
 
         representationType.addChangedHandler(new ChangedHandler() {
 

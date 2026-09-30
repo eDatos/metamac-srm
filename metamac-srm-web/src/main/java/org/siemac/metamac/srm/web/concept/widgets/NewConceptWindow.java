@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.concept.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.core.common.dto.InternationalStringDto;
 import org.siemac.metamac.core.common.util.shared.StringUtils;
 import org.siemac.metamac.srm.core.concept.dto.ConceptMetamacDto;
@@ -15,7 +17,6 @@ import org.siemac.metamac.web.common.client.widgets.CustomWindow;
 import org.siemac.metamac.web.common.client.widgets.form.CustomDynamicForm;
 import org.siemac.metamac.web.common.client.widgets.form.fields.CustomButtonItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.CustomTextItem;
-import org.siemac.metamac.web.common.client.widgets.form.fields.RequiredSelectItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.RequiredTextItem;
 
 import com.smartgwt.client.widgets.form.fields.events.HasClickHandlers;
@@ -47,8 +48,9 @@ public class NewConceptWindow extends CustomWindow {
         }
         pluralNameItem.setWidth(FORM_ITEM_CUSTOM_WIDTH);
 
-        RequiredSelectItem sdmxRelatedArtefact = new RequiredSelectItem(ConceptDS.SDMX_RELATED_ARTEFACT, getConstants().conceptSdmxRelatedArtefact());
-        sdmxRelatedArtefact.setValueMap(CommonUtils.getConceptRoleHashMap());
+        I18nSelectItem sdmxRelatedArtefact = new I18nSelectItem(ConceptDS.SDMX_RELATED_ARTEFACT, getConstants().conceptSdmxRelatedArtefact(), ConceptRoleEnum.values(), SrmEnumMessages.CONCEPT_ROLE_ENUM_PREFIX);
+        sdmxRelatedArtefact.setRequired(true);
+        sdmxRelatedArtefact.setAllowEmptyValue(true);
         sdmxRelatedArtefact.setWidth(FORM_ITEM_CUSTOM_WIDTH);
         sdmxRelatedArtefact.setVisible(CommonUtils.isMetadataSdmxRelatedArtefactVisible(type));
 

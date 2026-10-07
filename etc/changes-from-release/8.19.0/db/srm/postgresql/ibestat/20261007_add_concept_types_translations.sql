@@ -1,0 +1,52 @@
+-- ---------------------------------------------------------------------------------------------------
+-- EDATOS-5891 - Revisar las opciones de los campos de las aplicaciones internas para que aparezcan los combos en el idioma por defecto
+--
+-- Los tipos de concepto (TB_M_LIS_CONCEPT_TYPES) se dieron de alta sin descripción (DESCRIPTION_FK nulo),
+-- por lo que el combo mostraba el identificador. Se añaden las traducciones en español, catalán e inglés.
+--
+-- El script  solo actúa sobre los tipos de concepto que todavía no tienen descripción.
+-- ---------------------------------------------------------------------------------------------------
+
+DO $$
+DECLARE
+  i18n_id BIGINT;
+  l10n_id BIGINT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM TB_M_LIS_CONCEPT_TYPES WHERE IDENTIFIER = 'DIRECT' AND DESCRIPTION_FK IS NULL) THEN
+    i18n_id := GET_NEXT_SEQUENCE_VALUE('I18NSTRS');
+    l10n_id := GET_NEXT_SEQUENCE_VALUE('L10NSTRS');
+
+    INSERT INTO TB_INTERNATIONAL_STRINGS (ID, VERSION) VALUES (i18n_id, 1);
+    INSERT INTO TB_LOCALISED_STRINGS (ID, LABEL, LOCALE, INTERNATIONAL_STRING_FK, VERSION) VALUES (l10n_id, 'Directo', 'es', i18n_id, 1);
+    INSERT INTO TB_LOCALISED_STRINGS (ID, LABEL, LOCALE, INTERNATIONAL_STRING_FK, VERSION) VALUES (l10n_id + 1, 'Directe', 'ca', i18n_id, 1);
+    INSERT INTO TB_LOCALISED_STRINGS (ID, LABEL, LOCALE, INTERNATIONAL_STRING_FK, VERSION) VALUES (l10n_id + 2, 'Direct', 'en', i18n_id, 1);
+
+    UPDATE TB_M_LIS_CONCEPT_TYPES SET DESCRIPTION_FK = i18n_id WHERE IDENTIFIER = 'DIRECT';
+
+    UPDATE TB_SEQUENCES SET SEQUENCE_NEXT_VALUE = SEQUENCE_NEXT_VALUE + 3 WHERE SEQUENCE_NAME = 'L10NSTRS';
+    UPDATE TB_SEQUENCES SET SEQUENCE_NEXT_VALUE = SEQUENCE_NEXT_VALUE + 1 WHERE SEQUENCE_NAME = 'I18NSTRS';
+  END IF;
+END $$;
+
+DO $$
+DECLARE
+  i18n_id BIGINT;
+  l10n_id BIGINT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM TB_M_LIS_CONCEPT_TYPES WHERE IDENTIFIER = 'DERIVED' AND DESCRIPTION_FK IS NULL) THEN
+    i18n_id := GET_NEXT_SEQUENCE_VALUE('I18NSTRS');
+    l10n_id := GET_NEXT_SEQUENCE_VALUE('L10NSTRS');
+
+    INSERT INTO TB_INTERNATIONAL_STRINGS (ID, VERSION) VALUES (i18n_id, 1);
+    INSERT INTO TB_LOCALISED_STRINGS (ID, LABEL, LOCALE, INTERNATIONAL_STRING_FK, VERSION) VALUES (l10n_id, 'Derivado', 'es', i18n_id, 1);
+    INSERT INTO TB_LOCALISED_STRINGS (ID, LABEL, LOCALE, INTERNATIONAL_STRING_FK, VERSION) VALUES (l10n_id + 1, 'Derivat', 'ca', i18n_id, 1);
+    INSERT INTO TB_LOCALISED_STRINGS (ID, LABEL, LOCALE, INTERNATIONAL_STRING_FK, VERSION) VALUES (l10n_id + 2, 'Derived', 'en', i18n_id, 1);
+
+    UPDATE TB_M_LIS_CONCEPT_TYPES SET DESCRIPTION_FK = i18n_id WHERE IDENTIFIER = 'DERIVED';
+
+    UPDATE TB_SEQUENCES SET SEQUENCE_NEXT_VALUE = SEQUENCE_NEXT_VALUE + 3 WHERE SEQUENCE_NAME = 'L10NSTRS';
+    UPDATE TB_SEQUENCES SET SEQUENCE_NEXT_VALUE = SEQUENCE_NEXT_VALUE + 1 WHERE SEQUENCE_NAME = 'I18NSTRS';
+  END IF;
+END $$;
+
+COMMIT;

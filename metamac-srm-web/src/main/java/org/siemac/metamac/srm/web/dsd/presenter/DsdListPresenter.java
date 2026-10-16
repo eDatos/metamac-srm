@@ -8,6 +8,7 @@ import java.util.List;
 import org.siemac.metamac.core.common.util.shared.StringUtils;
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacBasicDto;
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacDto;
+import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 import org.siemac.metamac.srm.navigation.shared.NameTokens;
 import org.siemac.metamac.srm.web.client.LoggedInGatekeeper;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
@@ -22,6 +23,8 @@ import org.siemac.metamac.srm.web.client.utils.MetamacWebCriteriaClientUtils;
 import org.siemac.metamac.srm.web.client.utils.PlaceRequestUtils;
 import org.siemac.metamac.srm.web.client.utils.WaitingAsyncCallbackHandlingExportResult;
 import org.siemac.metamac.srm.web.dsd.view.handlers.DsdListUiHandlers;
+import org.siemac.metamac.srm.web.dsd.utils.DsdBulkExclusionReasonEnum;
+import org.siemac.metamac.srm.web.dsd.utils.DsdBulkSelection;
 import org.siemac.metamac.srm.web.shared.ExportSDMXResourceAction;
 import org.siemac.metamac.srm.web.shared.code.GetCodelistsAction;
 import org.siemac.metamac.srm.web.shared.code.GetCodelistsResult;
@@ -32,6 +35,8 @@ import org.siemac.metamac.srm.web.shared.concept.GetStatisticalOperationsResult;
 import org.siemac.metamac.srm.web.shared.criteria.CodelistWebCriteria;
 import org.siemac.metamac.srm.web.shared.criteria.ConceptWebCriteria;
 import org.siemac.metamac.srm.web.shared.criteria.DataStructureDefinitionWebCriteria;
+import org.siemac.metamac.srm.web.shared.dsd.UpdateDsdsProcStatusAction;
+import org.siemac.metamac.srm.web.shared.dsd.UpdateDsdsProcStatusResult;
 import org.siemac.metamac.srm.web.shared.criteria.StatisticalOperationWebCriteria;
 import org.siemac.metamac.srm.web.shared.dsd.CancelDsdValidityAction;
 import org.siemac.metamac.srm.web.shared.dsd.CancelDsdValidityResult;
@@ -41,6 +46,7 @@ import org.siemac.metamac.srm.web.shared.dsd.GetDsdsAction;
 import org.siemac.metamac.srm.web.shared.dsd.GetDsdsResult;
 import org.siemac.metamac.srm.web.shared.dsd.SaveDsdAction;
 import org.siemac.metamac.srm.web.shared.dsd.SaveDsdResult;
+import org.siemac.metamac.web.common.client.enums.MessageTypeEnum;
 import org.siemac.metamac.web.common.client.events.SetTitleEvent;
 import org.siemac.metamac.web.common.client.events.ShowMessageEvent;
 import org.siemac.metamac.web.common.client.utils.WaitingAsyncCallbackHandlingError;
@@ -238,6 +244,77 @@ public class DsdListPresenter extends Presenter<DsdListPresenter.DsdListView, Ds
                         MetamacWebCriteriaClientUtils.addLastVersionConditionToDataStructureDefinitionWebCriteria(getView().getDataStructureDefinitionWebCriteria()));
             }
         });
+    }
+
+    @Override
+    public void updateDsdsProcStatus(final List<String> urns, ProcStatusEnum nextProcStatus, final DsdBulkSelection selection) {
+        // forceLatestFinal is always null in bulk: the DSDs it would apply to are the ones of a foreign maintainer, and those are excluded precisely because the question cannot be asked per resource
+        dispatcher.execute(new UpdateDsdsProcStatusAction(urns, nextProcStatus), new WaitingAsyncCallbackHandlingError<UpdateDsdsProcStatusResult>(this) {
+
+            @Override
+            public void onWaitSuccess(UpdateDsdsProcStatusResult result) {
+                fireBulkProcStatusMessage(urns.size(), result, selection);
+            }
+
+            @Override
+            protected void afterResult() {
+                retrieveDsdList(SrmWebConstants.SCHEME_LIST_FIRST_RESULT, SrmWebConstants.SCHEME_LIST_MAX_RESULTS,
+                        MetamacWebCriteriaClientUtils.addLastVersionConditionToDataStructureDefinitionWebCriteria(getView().getDataStructureDefinitionWebCriteria()));
+            }
+        });
+    }
+
+    /**
+     * Reports what happened with the whole request, closing the count against what the user had selected.
+     * <p>
+     * Only one panel can be shown at a time, so the outcome decides its severity: green when everything went through, amber when something is worth reading and red when nothing could be updated. Any
+     * exclusion degrades the panel to amber on purpose: green hides itself after a few seconds and the warning about the excluded resources would go unnoticed.
+     * </p>
+     *
+     * @param requestedCount DSDs actually sent to the server, which excludes the ones left out on the client
+     */
+    private void fireBulkProcStatusMessage(int requestedCount, UpdateDsdsProcStatusResult result, DsdBulkSelection selection) {
+
+        int updatedCount = result.getUpdatedUrns() == null ? 0 : result.getUpdatedUrns().size();
+        String exclusionsText = buildExclusionsText(selection);
+
+        if (updatedCount == 0 && requestedCount > 0) {
+            String message = getConstants().dsdsBulkNoneUpdated() + exclusionsText;
+            DsdListPresenter.this.fireEvent(new ShowMessageEvent(message, result.getFailuresException(), MessageTypeEnum.ERROR));
+            return;
+        }
+
+        boolean partial = updatedCount < requestedCount;
+        String message = partial
+                ? getMessages().dsdsBulkUpdatedPartially(String.valueOf(updatedCount), String.valueOf(requestedCount))
+                : getMessages().dsdsBulkUpdated(String.valueOf(updatedCount));
+        message = message + exclusionsText;
+
+        if (partial) {
+            ShowMessageEvent.fireWarningMessageWithError(DsdListPresenter.this, message, result.getFailuresException());
+        } else if (result.getNotificationException() != null) {
+            ShowMessageEvent.fireWarningMessageWithError(DsdListPresenter.this, message, result.getNotificationException());
+        } else if (selection.hasExclusions()) {
+            ShowMessageEvent.fireWarningMessageWithError(DsdListPresenter.this, message, null);
+        } else {
+            ShowMessageEvent.fireSuccessMessage(DsdListPresenter.this, message);
+        }
+    }
+
+    /**
+     * The excluded DSDs never reached the server, so their count comes from the client and is appended to the report in every scenario where there is one.
+     */
+    private String buildExclusionsText(DsdBulkSelection selection) {
+        StringBuilder text = new StringBuilder();
+        int temporalVersionCount = selection.getExcludedCount(DsdBulkExclusionReasonEnum.TEMPORAL_VERSION);
+        if (temporalVersionCount > 0) {
+            text.append(" ").append(getMessages().dsdsBulkExcludedTemporalVersion(String.valueOf(temporalVersionCount)));
+        }
+        int nonDefaultMaintainerCount = selection.getExcludedCount(DsdBulkExclusionReasonEnum.NON_DEFAULT_MAINTAINER);
+        if (nonDefaultMaintainerCount > 0) {
+            text.append(" ").append(getMessages().dsdsBulkExcludedNonDefaultMaintainer(String.valueOf(nonDefaultMaintainerCount)));
+        }
+        return text.toString();
     }
 
     @Override

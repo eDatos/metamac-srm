@@ -1,21 +1,28 @@
 package org.siemac.metamac.srm.web.dsd.view;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
+import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getMessages;
 
 import java.util.List;
 
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacBasicDto;
+import org.siemac.metamac.core.common.util.shared.VersionUtil;
+import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
 import org.siemac.metamac.srm.web.client.constants.SrmWebConstants;
 import org.siemac.metamac.srm.web.client.enums.ExportDetailEnum;
 import org.siemac.metamac.srm.web.client.enums.ExportReferencesEnum;
 import org.siemac.metamac.srm.web.client.model.record.DsdRecord;
+import org.siemac.metamac.srm.web.client.resources.GlobalResources;
 import org.siemac.metamac.srm.web.client.view.LifeCycleBaseListViewImpl;
+import org.siemac.metamac.srm.web.client.widgets.ConfirmationWindow;
 import org.siemac.metamac.srm.web.client.widgets.DsdPaginatedListGrid;
 import org.siemac.metamac.srm.web.dsd.model.ds.DataStructureDefinitionDS;
 import org.siemac.metamac.srm.web.dsd.presenter.DsdListPresenter;
 import org.siemac.metamac.srm.web.dsd.utils.CommonUtils;
 import org.siemac.metamac.srm.web.dsd.utils.DsdClientSecurityUtils;
+import org.siemac.metamac.srm.web.dsd.utils.DsdBulkExclusionReasonEnum;
+import org.siemac.metamac.srm.web.dsd.utils.DsdBulkSelection;
 import org.siemac.metamac.srm.web.dsd.view.handlers.DsdListUiHandlers;
 import org.siemac.metamac.srm.web.dsd.widgets.DsdSearchSectionStack;
 import org.siemac.metamac.srm.web.dsd.widgets.ExportSdmxResourceWindow;
@@ -49,6 +56,11 @@ public class DsdListViewImpl extends LifeCycleBaseListViewImpl<DsdListUiHandlers
     private ToolStripButton          deleteToolStripButton;
     private ToolStripButton          exportToolStripButton;
     private ToolStripButton          cancelValidityButton;
+    private ToolStripButton          sendToProductionValidationButton;
+    private ToolStripButton          sendToDiffusionValidationButton;
+    private ToolStripButton          rejectValidationButton;
+    private ToolStripButton          publishInternallyButton;
+    private ToolStripButton          publishExternallyButton;
 
     private NewDsdWindow             newDsdWindow;
     private DeleteConfirmationWindow deleteConfirmationWindow;
@@ -133,12 +145,25 @@ public class DsdListViewImpl extends LifeCycleBaseListViewImpl<DsdListUiHandlers
             }
         });
 
+        sendToProductionValidationButton = createLifeCycleButton(getConstants().lifeCycleSendToProductionValidation(), GlobalResources.RESOURCE.validateProduction().getURL(),
+                ProcStatusEnum.PRODUCTION_VALIDATION);
+        sendToDiffusionValidationButton = createLifeCycleButton(getConstants().lifeCycleSendToDiffusionValidation(), GlobalResources.RESOURCE.validateDiffusion().getURL(),
+                ProcStatusEnum.DIFFUSION_VALIDATION);
+        rejectValidationButton = createLifeCycleButton(getConstants().lifeCycleRejectValidation(), GlobalResources.RESOURCE.reject().getURL(), ProcStatusEnum.VALIDATION_REJECTED);
+        publishInternallyButton = createLifeCycleButton(getConstants().lifeCyclePublishInternally(), GlobalResources.RESOURCE.internalPublish().getURL(), ProcStatusEnum.INTERNALLY_PUBLISHED);
+        publishExternallyButton = createLifeCycleButton(getConstants().lifeCyclePublishExternally(), GlobalResources.RESOURCE.externalPublish().getURL(), ProcStatusEnum.EXTERNALLY_PUBLISHED);
+
         ToolStrip dsdGridToolStrip = new ToolStrip();
         dsdGridToolStrip.setWidth100();
         dsdGridToolStrip.addButton(newToolStripButton);
         dsdGridToolStrip.addButton(deleteToolStripButton);
         dsdGridToolStrip.addButton(cancelValidityButton);
         dsdGridToolStrip.addButton(exportToolStripButton);
+        dsdGridToolStrip.addButton(sendToProductionValidationButton);
+        dsdGridToolStrip.addButton(sendToDiffusionValidationButton);
+        dsdGridToolStrip.addButton(rejectValidationButton);
+        dsdGridToolStrip.addButton(publishInternallyButton);
+        dsdGridToolStrip.addButton(publishExternallyButton);
 
         // Search
 
@@ -246,8 +271,112 @@ public class DsdListViewImpl extends LifeCycleBaseListViewImpl<DsdListUiHandlers
         return searchSectionStack.getDataStructureDefinitionWebCriteria();
     }
 
+    /**
+     * Builds the five life cycle buttons. Each one is shown when every selected DSD allows its action, and pressing it always asks for confirmation before anything happens.
+     */
+    private ToolStripButton createLifeCycleButton(String title, String icon, final ProcStatusEnum nextProcStatus) {
+        ToolStripButton button = new ToolStripButton(title, icon);
+        registerSelectionDependentButton(button);
+        button.addClickHandler(new ClickHandler() {
+
+            @Override
+            public void onClick(ClickEvent event) {
+                final DsdBulkSelection selection = splitSelection(nextProcStatus);
+                if (selection.isEmpty()) {
+                    return;
+                }
+                ConfirmationWindow confirmationWindow = new ConfirmationWindow(getConstants().lifeCycleProcStatus(), buildConfirmationMessage(nextProcStatus, selection));
+                confirmationWindow.getYesButton().addClickHandler(new ClickHandler() {
+
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        getUiHandlers().updateDsdsProcStatus(selection.getEligibleUrns(), nextProcStatus, selection);
+                    }
+                });
+            }
+        });
+        return button;
+    }
+
+    /**
+     * Splits the selection into the DSDs the action can be run over and the ones left out, keeping why.
+     * <p>
+     * Temporal versions never take part in a bulk action, and DSDs of a foreign maintainer are left out of the internal publication only, because that is the one that would need to ask per resource
+     * whether the new version replaces the current latest final one.
+     * </p>
+     */
+    private DsdBulkSelection splitSelection(ProcStatusEnum nextProcStatus) {
+        DsdBulkSelection selection = new DsdBulkSelection();
+        ListGridRecord[] records = dsdListGrid.getListGrid().getSelectedRecords();
+        if (records == null) {
+            return selection;
+        }
+        for (int i = 0; i < records.length; i++) {
+            DataStructureDefinitionMetamacBasicDto dsd = ((DsdRecord) records[i]).getDsdBasicDto();
+            if (VersionUtil.isTemporalVersion(dsd.getVersionLogic())) {
+                selection.addExcluded(DsdBulkExclusionReasonEnum.TEMPORAL_VERSION);
+            } else if (ProcStatusEnum.INTERNALLY_PUBLISHED.equals(nextProcStatus) && !org.siemac.metamac.srm.web.client.utils.CommonUtils.isDefaultMaintainer(dsd.getMaintainer())) {
+                selection.addExcluded(DsdBulkExclusionReasonEnum.NON_DEFAULT_MAINTAINER);
+            } else {
+                selection.addEligible(dsd.getUrn());
+            }
+        }
+        return selection;
+    }
+
+    private String buildConfirmationMessage(ProcStatusEnum nextProcStatus, DsdBulkSelection selection) {
+        String eligibleCount = String.valueOf(selection.getEligibleUrns().size());
+        String message = null;
+        if (ProcStatusEnum.PRODUCTION_VALIDATION.equals(nextProcStatus)) {
+            message = getMessages().dsdsBulkSendToProductionValidationConfirmation(eligibleCount);
+        } else if (ProcStatusEnum.DIFFUSION_VALIDATION.equals(nextProcStatus)) {
+            message = getMessages().dsdsBulkSendToDiffusionValidationConfirmation(eligibleCount);
+        } else if (ProcStatusEnum.VALIDATION_REJECTED.equals(nextProcStatus)) {
+            message = getMessages().dsdsBulkRejectValidationConfirmation(eligibleCount);
+        } else if (ProcStatusEnum.INTERNALLY_PUBLISHED.equals(nextProcStatus)) {
+            message = getMessages().dsdsBulkPublishInternallyConfirmation(eligibleCount);
+        } else {
+            message = getMessages().dsdsBulkPublishExternallyConfirmation(eligibleCount);
+        }
+
+        // The excluded ones are announced before running, never after the fact
+        int temporalVersionCount = selection.getExcludedCount(DsdBulkExclusionReasonEnum.TEMPORAL_VERSION);
+        if (temporalVersionCount > 0) {
+            message = message + " " + getMessages().dsdsBulkExcludedTemporalVersion(String.valueOf(temporalVersionCount));
+        }
+        int nonDefaultMaintainerCount = selection.getExcludedCount(DsdBulkExclusionReasonEnum.NON_DEFAULT_MAINTAINER);
+        if (nonDefaultMaintainerCount > 0) {
+            message = message + " " + getMessages().dsdsBulkExcludedNonDefaultMaintainer(String.valueOf(nonDefaultMaintainerCount));
+        }
+        return message;
+    }
+
+    /**
+     * Shows a life cycle button when every selected DSD allows the action and the eligible subset is not empty: if everything selected is excluded there is nothing to do, so the button is hidden.
+     */
+    private void showLifeCycleButtonIfApplicable(ToolStripButton button, ListGridRecord[] records, final ProcStatusEnum nextProcStatus) {
+        boolean allowed = allRecordsMatch(records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                return DsdClientSecurityUtils.canChangeDsdProcStatusTo(((DsdRecord) record).getDsdBasicDto(), nextProcStatus);
+            }
+        });
+        if (allowed && !splitSelection(nextProcStatus).isEmpty()) {
+            button.show();
+        } else {
+            button.hide();
+        }
+    }
+
     @Override
     protected void updateSelectionDependentButtonsVisibility(ListGridRecord[] records) {
+        showLifeCycleButtonIfApplicable(sendToProductionValidationButton, records, ProcStatusEnum.PRODUCTION_VALIDATION);
+        showLifeCycleButtonIfApplicable(sendToDiffusionValidationButton, records, ProcStatusEnum.DIFFUSION_VALIDATION);
+        showLifeCycleButtonIfApplicable(rejectValidationButton, records, ProcStatusEnum.VALIDATION_REJECTED);
+        showLifeCycleButtonIfApplicable(publishInternallyButton, records, ProcStatusEnum.INTERNALLY_PUBLISHED);
+        showLifeCycleButtonIfApplicable(publishExternallyButton, records, ProcStatusEnum.EXTERNALLY_PUBLISHED);
+
         showButtonIfAllRecordsMatch(deleteToolStripButton, records, new RecordPredicate() {
 
             @Override

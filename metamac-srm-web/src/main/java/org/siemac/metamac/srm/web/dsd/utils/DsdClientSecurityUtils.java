@@ -5,6 +5,7 @@ import java.util.Date;
 import org.siemac.metamac.core.common.util.shared.BooleanUtils;
 import org.siemac.metamac.core.common.util.shared.VersionUtil;
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacBasicDto;
+import org.siemac.metamac.srm.core.common.service.utils.shared.ProcStatusForActionsUtils;
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacDto;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 import org.siemac.metamac.srm.core.security.shared.SharedDsdSecurityUtils;
@@ -98,6 +99,62 @@ public class DsdClientSecurityUtils {
 
     public static boolean canResendDsdStreamMessage(String operationCode) {
         return SharedDsdSecurityUtils.canResendDsd(MetamacSrmWeb.getCurrentUser(), operationCode);
+    }
+
+    // LIFE CYCLE, PER RECORD
+    //
+    // The variants above only check the role: the state table used to live inlined in LifeCycleMainFormLayout.updateVisibility(), which cannot be asked about a single record. These variants answer
+    // "may this DSD perform this action?" by combining the shared state table with the role, so a listing can ask the very same question the detail page asks.
+    //
+    // Criterion for a selection of several DSDs: show the button when every selected DSD passes the predicate. That is not the same as requiring them all to be in the same state — sending to
+    // production validation is legal from DRAFT and from VALIDATION_REJECTED, and rejecting is legal from both validation states.
+    //
+    // Temporal versions and non-default maintainers are deliberately NOT checked here: those are exclusions, not impediments. The button stays visible, the action runs over the eligible subset and
+    // the excluded ones are reported.
+
+    public static boolean canSendDsdToProductionValidation(DataStructureDefinitionMetamacBasicDto dsd) {
+        return ProcStatusForActionsUtils.canSendToProductionValidation(dsd.getLifeCycle().getProcStatus())
+                && canSendDsdToProductionValidation(CommonUtils.getStatisticalOperationCodeFromDsd(dsd));
+    }
+
+    public static boolean canSendDsdToDiffusionValidation(DataStructureDefinitionMetamacBasicDto dsd) {
+        return ProcStatusForActionsUtils.canSendToDiffusionValidation(dsd.getLifeCycle().getProcStatus())
+                && canSendDsdToDiffusionValidation(CommonUtils.getStatisticalOperationCodeFromDsd(dsd));
+    }
+
+    /**
+     * Rejecting is a single action reachable from the two validation states, and the required role depends on which one: rejecting a diffusion validation is more restricted than rejecting a
+     * production one, which {@link SharedDsdSecurityUtils#canRejectDsdValidation} already takes into account.
+     */
+    public static boolean canRejectDsdValidation(DataStructureDefinitionMetamacBasicDto dsd) {
+        ProcStatusEnum procStatus = dsd.getLifeCycle().getProcStatus();
+        return ProcStatusForActionsUtils.canRejectValidation(procStatus) && canRejectDsdValidation(procStatus, CommonUtils.getStatisticalOperationCodeFromDsd(dsd));
+    }
+
+    public static boolean canPublishDsdInternally(DataStructureDefinitionMetamacBasicDto dsd) {
+        return ProcStatusForActionsUtils.canPublishInternally(dsd.getLifeCycle().getProcStatus()) && canPublishDsdInternally(CommonUtils.getStatisticalOperationCodeFromDsd(dsd));
+    }
+
+    public static boolean canPublishDsdExternally(DataStructureDefinitionMetamacBasicDto dsd) {
+        return ProcStatusForActionsUtils.canPublishExternally(dsd.getLifeCycle().getProcStatus()) && canPublishDsdExternally(CommonUtils.getStatisticalOperationCodeFromDsd(dsd));
+    }
+
+    /**
+     * Whether this DSD may be moved to the given state, so that a caller holding the target state does not have to switch over the five actions itself.
+     */
+    public static boolean canChangeDsdProcStatusTo(DataStructureDefinitionMetamacBasicDto dsd, ProcStatusEnum nextProcStatus) {
+        if (ProcStatusEnum.PRODUCTION_VALIDATION.equals(nextProcStatus)) {
+            return canSendDsdToProductionValidation(dsd);
+        } else if (ProcStatusEnum.DIFFUSION_VALIDATION.equals(nextProcStatus)) {
+            return canSendDsdToDiffusionValidation(dsd);
+        } else if (ProcStatusEnum.VALIDATION_REJECTED.equals(nextProcStatus)) {
+            return canRejectDsdValidation(dsd);
+        } else if (ProcStatusEnum.INTERNALLY_PUBLISHED.equals(nextProcStatus)) {
+            return canPublishDsdInternally(dsd);
+        } else if (ProcStatusEnum.EXTERNALLY_PUBLISHED.equals(nextProcStatus)) {
+            return canPublishDsdExternally(dsd);
+        }
+        return false;
     }
 
     public static boolean canCopyDsd(RelatedResourceDto maintainer) {

@@ -2,7 +2,6 @@ package org.siemac.metamac.srm.web.dsd.view;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacBasicDto;
@@ -11,6 +10,7 @@ import org.siemac.metamac.srm.web.client.constants.SrmWebConstants;
 import org.siemac.metamac.srm.web.client.enums.ExportDetailEnum;
 import org.siemac.metamac.srm.web.client.enums.ExportReferencesEnum;
 import org.siemac.metamac.srm.web.client.model.record.DsdRecord;
+import org.siemac.metamac.srm.web.client.view.LifeCycleBaseListViewImpl;
 import org.siemac.metamac.srm.web.client.widgets.DsdPaginatedListGrid;
 import org.siemac.metamac.srm.web.dsd.model.ds.DataStructureDefinitionDS;
 import org.siemac.metamac.srm.web.dsd.presenter.DsdListPresenter;
@@ -29,20 +29,17 @@ import org.siemac.metamac.web.common.client.widgets.actions.PaginatedAction;
 
 import com.google.gwt.user.client.ui.Widget;
 import com.google.inject.Inject;
-import com.gwtplatform.mvp.client.ViewWithUiHandlers;
 import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.grid.ListGridRecord;
 import com.smartgwt.client.widgets.grid.events.HasRecordClickHandlers;
 import com.smartgwt.client.widgets.grid.events.RecordClickEvent;
 import com.smartgwt.client.widgets.grid.events.RecordClickHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionChangedHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionEvent;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.toolbar.ToolStrip;
 import com.smartgwt.client.widgets.toolbar.ToolStripButton;
 
-public class DsdListViewImpl extends ViewWithUiHandlers<DsdListUiHandlers> implements DsdListPresenter.DsdListView {
+public class DsdListViewImpl extends LifeCycleBaseListViewImpl<DsdListUiHandlers> implements DsdListPresenter.DsdListView {
 
     private VLayout                  panel;
 
@@ -91,12 +88,12 @@ public class DsdListViewImpl extends ViewWithUiHandlers<DsdListUiHandlers> imple
 
         exportToolStripButton = new ToolStripButton(MetamacSrmWeb.getConstants().actionExportSdmxMl(),
                 org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE.exportResource().getURL());
-        exportToolStripButton.setVisible(false);
+        registerSelectionDependentButton(exportToolStripButton);
         exportToolStripButton.addClickHandler(new ClickHandler() {
 
             @Override
             public void onClick(ClickEvent event) {
-                List<String> urns = getSelectedDsdsUrns();
+                List<String> urns = getSelectedDsdUrns();
                 if (!urns.isEmpty()) {
                     showExportationWindow(urns);
                 }
@@ -117,7 +114,7 @@ public class DsdListViewImpl extends ViewWithUiHandlers<DsdListUiHandlers> imple
         deleteConfirmationWindow.setVisible(false);
 
         deleteToolStripButton = new ToolStripButton(MetamacSrmWeb.getConstants().actionDelete(), org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE.deleteListGrid().getURL());
-        deleteToolStripButton.setVisible(false);
+        registerSelectionDependentButton(deleteToolStripButton);
         deleteToolStripButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -127,12 +124,12 @@ public class DsdListViewImpl extends ViewWithUiHandlers<DsdListUiHandlers> imple
         });
 
         cancelValidityButton = new ToolStripButton(getConstants().lifeCycleCancelValidity(), org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE.disable().getURL());
-        cancelValidityButton.setVisible(false);
+        registerSelectionDependentButton(cancelValidityButton);
         cancelValidityButton.addClickHandler(new ClickHandler() {
 
             @Override
             public void onClick(ClickEvent event) {
-                getUiHandlers().cancelValidity(getSelectedDsdsUrns());
+                getUiHandlers().cancelValidity(getSelectedDsdUrns());
             }
         });
 
@@ -156,23 +153,7 @@ public class DsdListViewImpl extends ViewWithUiHandlers<DsdListUiHandlers> imple
                 getUiHandlers().retrieveDsdList(firstResult, maxResults, searchSectionStack.getDataStructureDefinitionWebCriteria());
             }
         });
-        dsdListGrid.getListGrid().addSelectionChangedHandler(new SelectionChangedHandler() {
-
-            @Override
-            public void onSelectionChanged(SelectionEvent event) {
-                if (dsdListGrid.getListGrid().getSelectedRecords().length > 0) {
-                    // Show delete button
-                    showDeleteToolStripButton(dsdListGrid.getListGrid().getSelectedRecords());
-                    // Show cancel validity button
-                    showCancelValidityDeleteButton(dsdListGrid.getListGrid().getSelectedRecords());
-                    // Show export button
-                    showExportToolStripButton(dsdListGrid.getListGrid().getSelectedRecords());
-                } else {
-                    hideSelectionDependentButtons();
-                }
-
-            }
-        });
+        dsdListGrid.getListGrid().addSelectionChangedHandler(createSelectionChangedHandler(dsdListGrid.getListGrid()));
         dsdListGrid.getListGrid().addRecordClickHandler(new RecordClickHandler() {
 
             @Override
@@ -220,16 +201,7 @@ public class DsdListViewImpl extends ViewWithUiHandlers<DsdListUiHandlers> imple
 
     @Override
     public List<String> getSelectedDsdUrns() {
-        if (dsdListGrid.getListGrid().getSelectedRecords() != null) {
-            ListGridRecord[] records = dsdListGrid.getListGrid().getSelectedRecords();
-            List<String> selectedDsdUrns = new ArrayList<String>();
-            for (int i = 0; i < records.length; i++) {
-                DsdRecord record = (DsdRecord) records[i];
-                selectedDsdUrns.add(record.getUrn());
-            }
-            return selectedDsdUrns;
-        }
-        return null;
+        return getSelectedUrns(dsdListGrid.getListGrid());
     }
 
     @Override
@@ -274,68 +246,33 @@ public class DsdListViewImpl extends ViewWithUiHandlers<DsdListUiHandlers> imple
         return searchSectionStack.getDataStructureDefinitionWebCriteria();
     }
 
-    private void showDeleteToolStripButton(ListGridRecord[] records) {
-        boolean allSelectedDsdsCanBeDeleted = true;
-        for (ListGridRecord record : records) {
-            DataStructureDefinitionMetamacBasicDto dsd = ((DsdRecord) record).getDsdBasicDto();
-            if (!DsdClientSecurityUtils.canDeleteDsd(dsd.getLifeCycle().getProcStatus(), CommonUtils.getStatisticalOperationCodeFromDsd(dsd))) {
-                allSelectedDsdsCanBeDeleted = false;
-                break;
+    @Override
+    protected void updateSelectionDependentButtonsVisibility(ListGridRecord[] records) {
+        showButtonIfAllRecordsMatch(deleteToolStripButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                DataStructureDefinitionMetamacBasicDto dsd = ((DsdRecord) record).getDsdBasicDto();
+                return DsdClientSecurityUtils.canDeleteDsd(dsd.getLifeCycle().getProcStatus(), CommonUtils.getStatisticalOperationCodeFromDsd(dsd));
             }
-        }
-        if (allSelectedDsdsCanBeDeleted) {
-            deleteToolStripButton.show();
-        } else {
-            deleteToolStripButton.hide();
-        }
+        });
+
+        // Do not show cancel validity button if the DSD is not published externally or if its validity has been canceled previously
+        showButtonIfAllRecordsMatch(cancelValidityButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                return DsdClientSecurityUtils.canCancelDsdValidity(((DsdRecord) record).getDsdBasicDto());
+            }
+        });
+
+        showButtonIfAllRecordsMatch(exportToolStripButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                return DsdClientSecurityUtils.canExportDsd(((DsdRecord) record).getDsdBasicDto().getVersionLogic());
+            }
+        });
     }
 
-    private void showExportToolStripButton(ListGridRecord[] records) {
-        boolean allSelectedDsdsCanBeExported = true;
-        for (ListGridRecord record : records) {
-            DataStructureDefinitionMetamacBasicDto dsd = ((DsdRecord) record).getDsdBasicDto();
-            if (!DsdClientSecurityUtils.canExportDsd(dsd.getVersionLogic())) {
-                allSelectedDsdsCanBeExported = false;
-                break;
-            }
-        }
-        if (allSelectedDsdsCanBeExported) {
-            exportToolStripButton.show();
-        } else {
-            exportToolStripButton.hide();
-        }
-    }
-    private List<String> getSelectedDsdsUrns() {
-        List<String> urns = new ArrayList<String>();
-        if (dsdListGrid.getListGrid().getSelectedRecords() != null) {
-            ListGridRecord[] records = dsdListGrid.getListGrid().getSelectedRecords();
-            for (int i = 0; i < records.length; i++) {
-                DsdRecord record = (DsdRecord) records[i];
-                urns.add(record.getUrn());
-            }
-        }
-        return urns;
-    }
-
-    private void showCancelValidityDeleteButton(ListGridRecord[] records) {
-        boolean allSelectedDsdsExternallyPublished = true;
-        for (ListGridRecord record : records) {
-            DataStructureDefinitionMetamacBasicDto dsd = ((DsdRecord) record).getDsdBasicDto();
-            // Do not show cancel validity button if scheme is not published externally or if scheme validity has been canceled previously
-            if (!DsdClientSecurityUtils.canCancelDsdValidity(dsd)) {
-                allSelectedDsdsExternallyPublished = false;
-            }
-        }
-        if (allSelectedDsdsExternallyPublished) {
-            cancelValidityButton.show();
-        } else {
-            cancelValidityButton.hide();
-        }
-    }
-
-    private void hideSelectionDependentButtons() {
-        deleteToolStripButton.hide();
-        cancelValidityButton.hide();
-        exportToolStripButton.hide();
-    }
 }

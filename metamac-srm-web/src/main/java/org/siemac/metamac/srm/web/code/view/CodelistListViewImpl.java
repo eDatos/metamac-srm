@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.siemac.metamac.srm.core.code.dto.CodelistMetamacBasicDto;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
+import org.siemac.metamac.srm.web.client.view.LifeCycleBaseListViewImpl;
 import org.siemac.metamac.srm.web.client.constants.SrmWebConstants;
 import org.siemac.metamac.srm.web.client.enums.ExportDetailEnum;
 import org.siemac.metamac.srm.web.client.enums.ExportReferencesEnum;
@@ -32,19 +33,16 @@ import org.siemac.metamac.web.common.client.widgets.actions.PaginatedAction;
 
 import com.google.gwt.user.client.ui.Widget;
 import com.google.inject.Inject;
-import com.gwtplatform.mvp.client.ViewWithUiHandlers;
 import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.grid.ListGridRecord;
 import com.smartgwt.client.widgets.grid.events.RecordClickEvent;
 import com.smartgwt.client.widgets.grid.events.RecordClickHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionChangedHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionEvent;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.toolbar.ToolStrip;
 import com.smartgwt.client.widgets.toolbar.ToolStripButton;
 
-public class CodelistListViewImpl extends ViewWithUiHandlers<CodelistListUiHandlers> implements CodelistListPresenter.CodelistListView {
+public class CodelistListViewImpl extends LifeCycleBaseListViewImpl<CodelistListUiHandlers> implements CodelistListPresenter.CodelistListView {
 
     private VLayout                                   panel;
 
@@ -90,7 +88,7 @@ public class CodelistListViewImpl extends ViewWithUiHandlers<CodelistListUiHandl
         newButton.setVisible(CodesClientSecurityUtils.canCreateCodelist());
 
         deleteButton = new ToolStripButton(getConstants().actionDelete(), RESOURCE.deleteListGrid().getURL());
-        deleteButton.setVisible(false);
+        registerSelectionDependentButton(deleteButton);
         deleteButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -100,7 +98,7 @@ public class CodelistListViewImpl extends ViewWithUiHandlers<CodelistListUiHandl
         });
 
         exportButton = new ToolStripButton(MetamacSrmWeb.getConstants().actionExportSdmxMl(), org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE.exportResource().getURL());
-        exportButton.setVisible(false);
+        registerSelectionDependentButton(exportButton);
         exportButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -123,7 +121,7 @@ public class CodelistListViewImpl extends ViewWithUiHandlers<CodelistListUiHandl
         });
 
         cancelValidityButton = new ToolStripButton(getConstants().lifeCycleCancelValidity(), GlobalResources.RESOURCE.disable().getURL());
-        cancelValidityButton.setVisible(false);
+        registerSelectionDependentButton(cancelValidityButton);
         cancelValidityButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -152,22 +150,7 @@ public class CodelistListViewImpl extends ViewWithUiHandlers<CodelistListUiHandl
         });
         codelistsList.getListGrid().setDataSource(new CodelistDS());
         codelistsList.getListGrid().setUseAllDataSourceFields(false);
-        codelistsList.getListGrid().addSelectionChangedHandler(new SelectionChangedHandler() {
-
-            @Override
-            public void onSelectionChanged(SelectionEvent event) {
-                if (codelistsList.getListGrid().getSelectedRecords().length > 0) {
-                    // Show delete button
-                    showListGridDeleteButton(codelistsList.getListGrid().getSelectedRecords());
-                    // Show cancel validity button
-                    showListGridCancelValidityButton(codelistsList.getListGrid().getSelectedRecords());
-                    // Show export button
-                    showListGridExportButton(codelistsList.getListGrid().getSelectedRecords());
-                } else {
-                    hideSelectionDependentButtons();
-                }
-            }
-        });
+        codelistsList.getListGrid().addSelectionChangedHandler(createSelectionChangedHandler(codelistsList.getListGrid()));
 
         codelistsList.getListGrid().addRecordClickHandler(new RecordClickHandler() {
 
@@ -273,57 +256,32 @@ public class CodelistListViewImpl extends ViewWithUiHandlers<CodelistListUiHandl
         return searchSectionStack.getCodelistWebCriteria();
     }
 
-    private void showListGridDeleteButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesCanBeDeleted = true;
-        for (ListGridRecord record : records) {
-            CodelistMetamacBasicDto codelistMetamacDto = ((CodelistRecord) record).getCodelistMetamacBasicDto();
-            if (!CodesClientSecurityUtils.canDeleteCodelist(codelistMetamacDto.getLifeCycle().getProcStatus(), codelistMetamacDto.getIsTaskInBackground())) {
-                allSelectedSchemesCanBeDeleted = false;
-                break;
-            }
-        }
-        if (allSelectedSchemesCanBeDeleted) {
-            deleteButton.show();
-        } else {
-            deleteButton.hide();
-        }
-    }
+    @Override
+    protected void updateSelectionDependentButtonsVisibility(ListGridRecord[] records) {
+        showButtonIfAllRecordsMatch(deleteButton, records, new RecordPredicate() {
 
-    private void showListGridCancelValidityButton(ListGridRecord[] records) {
-        boolean allSelectedCodelistValidityCanBeCanceled = true;
-        for (ListGridRecord record : records) {
-            CodelistMetamacBasicDto codelistMetamacDto = ((CodelistRecord) record).getCodelistMetamacBasicDto();
-            // Do not show cancel validity button if scheme is not published externally or if scheme validity has been canceled previously
-            if (!CodesClientSecurityUtils.canCancelCodelistValidity(codelistMetamacDto)) {
-                allSelectedCodelistValidityCanBeCanceled = false;
+            @Override
+            public boolean matches(ListGridRecord record) {
+                CodelistMetamacBasicDto codelistMetamacDto = ((CodelistRecord) record).getCodelistMetamacBasicDto();
+                return CodesClientSecurityUtils.canDeleteCodelist(codelistMetamacDto.getLifeCycle().getProcStatus(), codelistMetamacDto.getIsTaskInBackground());
             }
-        }
-        if (allSelectedCodelistValidityCanBeCanceled) {
-            cancelValidityButton.show();
-        } else {
-            cancelValidityButton.hide();
-        }
-    }
+        });
 
-    private void showListGridExportButton(ListGridRecord[] records) {
-        boolean allSelectedCodelistCanBeExported = true;
-        for (ListGridRecord record : records) {
-            CodelistMetamacBasicDto codelistMetamacDto = ((CodelistRecord) record).getCodelistMetamacBasicDto();
-            // Do not show cancel validity button if scheme is not published externally or if scheme validity has been canceled previously
-            if (!CodesClientSecurityUtils.canExportCodelist(codelistMetamacDto.getVersionLogic())) {
-                allSelectedCodelistCanBeExported = false;
+        // Do not show cancel validity button if the codelist is not published externally or if its validity has been canceled previously
+        showButtonIfAllRecordsMatch(cancelValidityButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                return CodesClientSecurityUtils.canCancelCodelistValidity(((CodelistRecord) record).getCodelistMetamacBasicDto());
             }
-        }
-        if (allSelectedCodelistCanBeExported) {
-            exportButton.show();
-        } else {
-            exportButton.hide();
-        }
-    }
+        });
 
-    private void hideSelectionDependentButtons() {
-        deleteButton.hide();
-        cancelValidityButton.hide();
-        exportButton.hide();
+        showButtonIfAllRecordsMatch(exportButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                return CodesClientSecurityUtils.canExportCodelist(((CodelistRecord) record).getCodelistMetamacBasicDto().getVersionLogic());
+            }
+        });
     }
 }

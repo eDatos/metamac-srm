@@ -15,6 +15,7 @@ import org.siemac.metamac.srm.web.category.view.handlers.CategorySchemeListUiHan
 import org.siemac.metamac.srm.web.category.widgets.CategorySchemeSearchSectionStack;
 import org.siemac.metamac.srm.web.category.widgets.NewCategorySchemeWindow;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
+import org.siemac.metamac.srm.web.client.view.LifeCycleBaseListViewImpl;
 import org.siemac.metamac.srm.web.client.enums.ExportDetailEnum;
 import org.siemac.metamac.srm.web.client.enums.ExportReferencesEnum;
 import org.siemac.metamac.srm.web.client.utils.ResourceFieldUtils;
@@ -28,19 +29,16 @@ import org.siemac.metamac.web.common.client.widgets.actions.PaginatedAction;
 
 import com.google.gwt.user.client.ui.Widget;
 import com.google.inject.Inject;
-import com.gwtplatform.mvp.client.ViewWithUiHandlers;
 import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.grid.ListGridRecord;
 import com.smartgwt.client.widgets.grid.events.RecordClickEvent;
 import com.smartgwt.client.widgets.grid.events.RecordClickHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionChangedHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionEvent;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.toolbar.ToolStrip;
 import com.smartgwt.client.widgets.toolbar.ToolStripButton;
 
-public class CategorySchemeListViewImpl extends ViewWithUiHandlers<CategorySchemeListUiHandlers> implements CategorySchemeListPresenter.CategorySchemeListView {
+public class CategorySchemeListViewImpl extends LifeCycleBaseListViewImpl<CategorySchemeListUiHandlers> implements CategorySchemeListPresenter.CategorySchemeListView {
 
     private VLayout                                   panel;
 
@@ -86,7 +84,7 @@ public class CategorySchemeListViewImpl extends ViewWithUiHandlers<CategorySchem
         newButton.setVisible(CategoriesClientSecurityUtils.canCreateCategoryScheme());
 
         deleteButton = new ToolStripButton(getConstants().actionDelete(), RESOURCE.deleteListGrid().getURL());
-        deleteButton.setVisible(false);
+        registerSelectionDependentButton(deleteButton);
         deleteButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -96,7 +94,7 @@ public class CategorySchemeListViewImpl extends ViewWithUiHandlers<CategorySchem
         });
 
         exportButton = new ToolStripButton(MetamacSrmWeb.getConstants().actionExportSdmxMl(), org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE.exportResource().getURL());
-        exportButton.setVisible(false);
+        registerSelectionDependentButton(exportButton);
         exportButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -119,7 +117,7 @@ public class CategorySchemeListViewImpl extends ViewWithUiHandlers<CategorySchem
         });
 
         cancelValidityButton = new ToolStripButton(getConstants().lifeCycleCancelValidity(), GlobalResources.RESOURCE.disable().getURL());
-        cancelValidityButton.setVisible(false);
+        registerSelectionDependentButton(cancelValidityButton);
         cancelValidityButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -148,22 +146,7 @@ public class CategorySchemeListViewImpl extends ViewWithUiHandlers<CategorySchem
         });
         categorySchemesList.getListGrid().setDataSource(new CategorySchemeDS());
         categorySchemesList.getListGrid().setUseAllDataSourceFields(false);
-        categorySchemesList.getListGrid().addSelectionChangedHandler(new SelectionChangedHandler() {
-
-            @Override
-            public void onSelectionChanged(SelectionEvent event) {
-                if (categorySchemesList.getListGrid().getSelectedRecords().length > 0) {
-                    // Show delete button
-                    showListGridDeleteButton(categorySchemesList.getListGrid().getSelectedRecords());
-                    // Show cancel validity button
-                    showListGridCancelValidityDeleteButton(categorySchemesList.getListGrid().getSelectedRecords());
-                    // Show export button
-                    showListGridExportButton(categorySchemesList.getListGrid().getSelectedRecords());
-                } else {
-                    hideSelectionDependentButtons();
-                }
-            }
-        });
+        categorySchemesList.getListGrid().addSelectionChangedHandler(createSelectionChangedHandler(categorySchemesList.getListGrid()));
 
         categorySchemesList.getListGrid().addRecordClickHandler(new RecordClickHandler() {
 
@@ -256,55 +239,34 @@ public class CategorySchemeListViewImpl extends ViewWithUiHandlers<CategorySchem
         return urns;
     }
 
-    private void showListGridDeleteButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesCanBeDeleted = true;
-        for (ListGridRecord record : records) {
-            CategorySchemeMetamacBasicDto categorySchemeMetamacDto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
-            if (!CategoriesClientSecurityUtils.canDeleteCategoryScheme(categorySchemeMetamacDto.getLifeCycle().getProcStatus())) {
-                allSelectedSchemesCanBeDeleted = false;
-                break;
-            }
-        }
-        if (allSelectedSchemesCanBeDeleted) {
-            deleteButton.show();
-        } else {
-            deleteButton.hide();
-        }
-    }
+    @Override
+    protected void updateSelectionDependentButtonsVisibility(ListGridRecord[] records) {
+        showButtonIfAllRecordsMatch(deleteButton, records, new RecordPredicate() {
 
-    private void showListGridCancelValidityDeleteButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesValidityCanBeCanceled = true;
-        for (ListGridRecord record : records) {
-            CategorySchemeMetamacBasicDto categorySchemeMetamacDto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
-            // Do not show cancel validity button if scheme is not published externally or if scheme validity has been canceled previously
-            if (!CategoriesClientSecurityUtils.canCancelCategorySchemeValidity(categorySchemeMetamacDto)) {
-                allSelectedSchemesValidityCanBeCanceled = false;
+            @Override
+            public boolean matches(ListGridRecord record) {
+                CategorySchemeMetamacBasicDto dto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
+                return CategoriesClientSecurityUtils.canDeleteCategoryScheme(dto.getLifeCycle().getProcStatus());
             }
-        }
-        if (allSelectedSchemesValidityCanBeCanceled) {
-            cancelValidityButton.show();
-        } else {
-            cancelValidityButton.hide();
-        }
-    }
+        });
 
-    private void showListGridExportButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesCanBeExported = true;
-        for (ListGridRecord record : records) {
-            CategorySchemeMetamacBasicDto categorySchemeMetamacDto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
-            if (!CategoriesClientSecurityUtils.canExportCategoryScheme(categorySchemeMetamacDto.getVersionLogic())) {
-                allSelectedSchemesCanBeExported = false;
+        // Do not show cancel validity button if the category scheme is not published externally or if its validity has been canceled previously
+        showButtonIfAllRecordsMatch(cancelValidityButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                CategorySchemeMetamacBasicDto dto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
+                return CategoriesClientSecurityUtils.canCancelCategorySchemeValidity(dto);
             }
-        }
-        if (allSelectedSchemesCanBeExported) {
-            exportButton.show();
-        } else {
-            exportButton.hide();
-        }
-    }
-    private void hideSelectionDependentButtons() {
-        deleteButton.hide();
-        cancelValidityButton.hide();
-        exportButton.hide();
+        });
+
+        showButtonIfAllRecordsMatch(exportButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                CategorySchemeMetamacBasicDto dto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
+                return CategoriesClientSecurityUtils.canExportCategoryScheme(dto.getVersionLogic());
+            }
+        });
     }
 }

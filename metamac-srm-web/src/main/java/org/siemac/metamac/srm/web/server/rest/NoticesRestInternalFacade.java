@@ -17,4 +17,13 @@ public interface NoticesRestInternalFacade {
     void createExternalPublicationNotification(ServiceContext serviceContext, MaintainableArtefactDto maintainableArtefactDto, TypeExternalArtefactsEnum resourceType) throws MetamacWebException;
     void createStreamMessageErrorNotification(ServiceContext serviceContext, MaintainableArtefactDto maintainableArtefactDto, TypeExternalArtefactsEnum resourceType) throws MetamacWebException;
     void createStreamMessageErrorNotification(ServiceContext serviceContext, List<VariableElementDto> variableElementsDto, TypeExternalArtefactsEnum resourceType) throws MetamacWebException;
+
+    // Grouped variants: one single notice carrying every resource, instead of one notice per resource. SRM does not target notices by statistical operation, so there is nothing to group by.
+
+    void createInternalPublicationNotificationForResources(ServiceContext serviceContext, List<MaintainableArtefactDto> maintainableArtefactDtos, TypeExternalArtefactsEnum resourceType)
+            throws MetamacWebException;
+    void createExternalPublicationNotificationForResources(ServiceContext serviceContext, List<MaintainableArtefactDto> maintainableArtefactDtos, TypeExternalArtefactsEnum resourceType)
+            throws MetamacWebException;
+    void createStreamMessageErrorNotificationForResources(ServiceContext serviceContext, List<MaintainableArtefactDto> maintainableArtefactDtos, TypeExternalArtefactsEnum resourceType)
+            throws MetamacWebException;
 }

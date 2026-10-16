@@ -1,5 +1,9 @@
 package org.siemac.metamac.srm.web.server.rest;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
 import org.fornax.cartridges.sculptor.framework.errorhandling.ServiceContext;
@@ -10,7 +14,6 @@ import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Opera
 import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Operations;
 import org.siemac.metamac.srm.core.common.error.ServiceExceptionParameters;
 import org.siemac.metamac.web.common.server.rest.utils.RestExceptionUtils;
-import org.siemac.metamac.web.common.server.utils.WebTranslateExceptions;
 import org.siemac.metamac.web.common.shared.exception.MetamacWebException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -22,10 +25,7 @@ public class StatisticalOperationsRestInternalFacadeImpl implements StatisticalO
     private RestApiLocator         restApiLocator;
 
     @Autowired
-    private RestExceptionUtils     restExceptionUtils;
-
-    @Autowired
-    private WebTranslateExceptions webTranslateExceptions;
+    private RestExceptionUtils restExceptionUtils;
 
     @Override
     public Operation retrieveOperation(ServiceContext serviceContext, String operationCode) throws MetamacWebException {
@@ -34,6 +34,27 @@ public class StatisticalOperationsRestInternalFacadeImpl implements StatisticalO
         } catch (Exception e) {
             throw manageRestException(serviceContext, e);
         }
+    }
+
+    /**
+     * Resolves several operations in one go, one REST call per distinct code. Callers that would otherwise invoke {@link #retrieveOperation(ServiceContext, String)} inside a loop should use this
+     * instead: a bulk life cycle operation over 50 DSDs of 3 operations ends up making 3 calls rather than 50.
+     * <p>
+     * The map lives for the invocation only, it is not a cache between requests, so every call still reads the real state of the operation.
+     * </p>
+     */
+    @Override
+    public Map<String, Operation> retrieveOperations(ServiceContext serviceContext, Set<String> operationCodes) throws MetamacWebException {
+        Map<String, Operation> operationsByCode = new HashMap<String, Operation>();
+        if (operationCodes == null) {
+            return operationsByCode;
+        }
+        for (String operationCode : operationCodes) {
+            if (StringUtils.isNotBlank(operationCode) && !operationsByCode.containsKey(operationCode)) {
+                operationsByCode.put(operationCode, retrieveOperation(serviceContext, operationCode));
+            }
+        }
+        return operationsByCode;
     }
 
     @Override

@@ -1,10 +1,11 @@
-package org.siemac.metamac.srm.web.server.handlers.dsd;
+package org.siemac.metamac.srm.web.server.handlers;
 
-import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacDto;
 import org.siemac.metamac.web.common.shared.exception.MetamacWebException;
 
+import com.arte.statistic.sdmx.v2_1.domain.dto.srm.MaintainableArtefactDto;
+
 /**
- * Outcome of the life cycle transition of a single DSD.
+ * Outcome of the life cycle transition of a single resource.
  * <p>
  * There are three possible outcomes and the caller tells them apart without catching anything twice:
  * </p>
@@ -16,23 +17,25 @@ import org.siemac.metamac.web.common.shared.exception.MetamacWebException;
  * <p>
  * Notifications are deliberately left out: the caller decides whether to send them one by one or grouped.
  * </p>
+ *
+ * @param <T> concrete type of the resource, so that callers of the individual flow do not need to cast
  */
-public class DsdProcStatusTransitionResult {
+public class ResourceProcStatusTransitionResult<T extends MaintainableArtefactDto> {
 
-    private final DataStructureDefinitionMetamacDto updatedDsd;
-    private final MetamacWebException               streamMessageException;
+    private final T                   updatedResource;
+    private final MetamacWebException streamMessageException;
 
-    public DsdProcStatusTransitionResult(DataStructureDefinitionMetamacDto updatedDsd) {
-        this(updatedDsd, null);
+    public ResourceProcStatusTransitionResult(T updatedResource) {
+        this(updatedResource, null);
     }
 
-    public DsdProcStatusTransitionResult(DataStructureDefinitionMetamacDto updatedDsd, MetamacWebException streamMessageException) {
-        this.updatedDsd = updatedDsd;
+    public ResourceProcStatusTransitionResult(T updatedResource, MetamacWebException streamMessageException) {
+        this.updatedResource = updatedResource;
         this.streamMessageException = streamMessageException;
     }
 
-    public DataStructureDefinitionMetamacDto getUpdatedDsd() {
-        return updatedDsd;
+    public T getUpdatedResource() {
+        return updatedResource;
     }
 
     /**

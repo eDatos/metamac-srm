@@ -2,6 +2,7 @@ package org.siemac.metamac.srm.web.server.rest;
 
 import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -69,27 +70,45 @@ public class NoticesRestInternalFacadeImpl implements NoticesRestInternalFacade 
     @Override
     public void createInternalPublicationNotification(ServiceContext serviceContext, MaintainableArtefactDto maintainableArtefactDto, TypeExternalArtefactsEnum resourceType)
             throws MetamacWebException {
-
-        MetamacRolesEnum[] roles = {MetamacRolesEnum.JEFE_NORMALIZACION, MetamacRolesEnum.TECNICO_NORMALIZACION, MetamacRolesEnum.TECNICO_APOYO_NORMALIZACION, MetamacRolesEnum.JEFE_PRODUCCION,
-                MetamacRolesEnum.TECNICO_PRODUCCION, MetamacRolesEnum.TECNICO_APOYO_PRODUCCION, MetamacRolesEnum.LECTOR};
-
-        createNotification(serviceContext, ServiceNoticeAction.RESOURCE_INTERNAL_PUBLICATION, ServiceNoticeMessage.RESOURCE_INTERNAL_PUBLICATION_OK, maintainableArtefactDto, resourceType, roles);
+        createInternalPublicationNotificationForResources(serviceContext, Collections.singletonList(maintainableArtefactDto), resourceType);
     }
 
     @Override
     public void createExternalPublicationNotification(ServiceContext serviceContext, MaintainableArtefactDto maintainableArtefactDto, TypeExternalArtefactsEnum resourceType)
             throws MetamacWebException {
-
-        MetamacRolesEnum[] roles = {MetamacRolesEnum.JEFE_NORMALIZACION, MetamacRolesEnum.TECNICO_NORMALIZACION, MetamacRolesEnum.JEFE_PRODUCCION, MetamacRolesEnum.TECNICO_PRODUCCION,
-                MetamacRolesEnum.TECNICO_APOYO_PRODUCCION, MetamacRolesEnum.LECTOR};
-
-        createNotification(serviceContext, ServiceNoticeAction.RESOURCE_EXTERNAL_PUBLICATION, ServiceNoticeMessage.RESOURCE_EXTERNAL_PUBLICATION_OK, maintainableArtefactDto, resourceType, roles);
+        createExternalPublicationNotificationForResources(serviceContext, Collections.singletonList(maintainableArtefactDto), resourceType);
     }
 
     @Override
     public void createStreamMessageErrorNotification(ServiceContext serviceContext, MaintainableArtefactDto maintainableArtefactDto, TypeExternalArtefactsEnum resourceType)
             throws MetamacWebException {
-        createNotification(serviceContext, ServiceNoticeAction.STREAM_MESSAGE_SEND, ServiceNoticeMessage.STREAM_MESSAGE_SEND_ERROR, maintainableArtefactDto, resourceType, null);
+        createStreamMessageErrorNotificationForResources(serviceContext, Collections.singletonList(maintainableArtefactDto), resourceType);
+    }
+
+    @Override
+    public void createInternalPublicationNotificationForResources(ServiceContext serviceContext, List<MaintainableArtefactDto> maintainableArtefactDtos, TypeExternalArtefactsEnum resourceType)
+            throws MetamacWebException {
+
+        MetamacRolesEnum[] roles = {MetamacRolesEnum.JEFE_NORMALIZACION, MetamacRolesEnum.TECNICO_NORMALIZACION, MetamacRolesEnum.TECNICO_APOYO_NORMALIZACION, MetamacRolesEnum.JEFE_PRODUCCION,
+                MetamacRolesEnum.TECNICO_PRODUCCION, MetamacRolesEnum.TECNICO_APOYO_PRODUCCION, MetamacRolesEnum.LECTOR};
+
+        createNotification(serviceContext, ServiceNoticeAction.RESOURCE_INTERNAL_PUBLICATION, ServiceNoticeMessage.RESOURCE_INTERNAL_PUBLICATION_OK, maintainableArtefactDtos, resourceType, roles);
+    }
+
+    @Override
+    public void createExternalPublicationNotificationForResources(ServiceContext serviceContext, List<MaintainableArtefactDto> maintainableArtefactDtos, TypeExternalArtefactsEnum resourceType)
+            throws MetamacWebException {
+
+        MetamacRolesEnum[] roles = {MetamacRolesEnum.JEFE_NORMALIZACION, MetamacRolesEnum.TECNICO_NORMALIZACION, MetamacRolesEnum.JEFE_PRODUCCION, MetamacRolesEnum.TECNICO_PRODUCCION,
+                MetamacRolesEnum.TECNICO_APOYO_PRODUCCION, MetamacRolesEnum.LECTOR};
+
+        createNotification(serviceContext, ServiceNoticeAction.RESOURCE_EXTERNAL_PUBLICATION, ServiceNoticeMessage.RESOURCE_EXTERNAL_PUBLICATION_OK, maintainableArtefactDtos, resourceType, roles);
+    }
+
+    @Override
+    public void createStreamMessageErrorNotificationForResources(ServiceContext serviceContext, List<MaintainableArtefactDto> maintainableArtefactDtos, TypeExternalArtefactsEnum resourceType)
+            throws MetamacWebException {
+        createNotification(serviceContext, ServiceNoticeAction.STREAM_MESSAGE_SEND, ServiceNoticeMessage.STREAM_MESSAGE_SEND_ERROR, maintainableArtefactDtos, resourceType, null);
     }
 
     @Override
@@ -128,12 +147,15 @@ public class NoticesRestInternalFacadeImpl implements NoticesRestInternalFacade 
         }
     }
 
-    private void createNotification(ServiceContext ctx, String actionCode, String messageCode, MaintainableArtefactDto maintainableArtefactDto, TypeExternalArtefactsEnum resourceType,
+    private void createNotification(ServiceContext ctx, String actionCode, String messageCode, List<MaintainableArtefactDto> maintainableArtefactDtos, TypeExternalArtefactsEnum resourceType,
             MetamacRolesEnum[] roles) throws MetamacWebException {
 
-        ResourceInternal resource = this.maintainableResourceToResourceInternal(ctx, maintainableArtefactDto, resourceType);
-        ResourceInternal[] resources = {resource};
-        createNotification(ctx, actionCode, messageCode, resources, resourceType, null);
+        List<ResourceInternal> resources = new ArrayList<ResourceInternal>();
+        for (MaintainableArtefactDto maintainableArtefactDto : maintainableArtefactDtos) {
+            resources.add(this.maintainableResourceToResourceInternal(ctx, maintainableArtefactDto, resourceType));
+        }
+
+        createNotification(ctx, actionCode, messageCode, resources.toArray(new ResourceInternal[resources.size()]), resourceType, null);
     }
 
     private ResourceInternal maintainableResourceToResourceInternal(ServiceContext ctx, MaintainableArtefactDto maintainableArtefactDto, TypeExternalArtefactsEnum resourceType) {

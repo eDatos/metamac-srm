@@ -5,6 +5,13 @@ public class WebMessageExceptionsConstants {
     public static final String MAINTAINABLE_ARTEFACT_ERROR_RELATED_OPERATION_NOT_EXTERNALLY_PUBLISHED = "exception.srm.maintainable_artefact.related_operation_not_externally_published";
     public static final String MAINTAINABLE_ARTEFACT_ERROR_WRONG_PROC_STATUS_FOR_TRANSITION           = "exception.srm.maintainable_artefact.wrong_proc_status_for_transition";
 
+    // Parent node of the error tree of a bulk life cycle operation: one per failed resource, identified by its URN, with the original causes hanging below
+    public static final String ERROR_SEND_RESOURCE_TO_PRODUCTION_VALIDATION                           = "exception.srm.lifecycle.send_to_production_validation";
+    public static final String ERROR_SEND_RESOURCE_TO_DIFFUSION_VALIDATION                            = "exception.srm.lifecycle.send_to_diffusion_validation";
+    public static final String ERROR_REJECT_RESOURCE_VALIDATION                                       = "exception.srm.lifecycle.reject_validation";
+    public static final String ERROR_PUBLISH_RESOURCE_INTERNALLY                                      = "exception.srm.lifecycle.publish_internally";
+    public static final String ERROR_PUBLISH_RESOURCE_EXTERNALLY                                      = "exception.srm.lifecycle.publish_externally";
+
     public static final String REST_API_STATISTICAL_OPERATIONS_INVOCATION_ERROR_404                   = "exception.access_control.api.statistical_operations.invocation.404";
     public static final String REST_API_STATISTICAL_OPERATIONS_INVOCATION_ERROR_UNKNOWN               = "exception.access_control.api.statistical_operations.invocation.unknown";
 

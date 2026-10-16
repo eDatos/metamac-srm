@@ -10,6 +10,7 @@ import org.siemac.metamac.core.common.exception.MetamacException;
 import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Operation;
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacDto;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
+import org.siemac.metamac.srm.web.server.handlers.ResourceProcStatusTransitionResult;
 import org.siemac.metamac.srm.web.server.rest.NoticesRestInternalFacade;
 import org.siemac.metamac.srm.web.server.rest.StatisticalOperationsRestInternalFacade;
 import org.siemac.metamac.srm.web.shared.dsd.UpdateDsdProcStatusAction;
@@ -50,10 +51,10 @@ public class UpdateDsdProcStatusActionHandlder extends SecurityActionHandler<Upd
 
             Map<String, Operation> operationsByCode = retrieveOperationsByCode(serviceContext, dsdToUpdateStatus, nextProcStatus);
 
-            DsdProcStatusTransitionResult transitionResult = dsdProcStatusTransitionExecutor.execute(serviceContext, dsdToUpdateStatus, nextProcStatus, action.getForceLatestFinal(),
-                    operationsByCode);
+            ResourceProcStatusTransitionResult<DataStructureDefinitionMetamacDto> transitionResult = dsdProcStatusTransitionExecutor.execute(serviceContext, dsdToUpdateStatus, nextProcStatus,
+                    action.getForceLatestFinal(), operationsByCode);
 
-            DataStructureDefinitionMetamacDto dataStructureDefinitionMetamacDto = transitionResult.getUpdatedDsd();
+            DataStructureDefinitionMetamacDto dataStructureDefinitionMetamacDto = transitionResult.getUpdatedResource();
             MetamacWebException notificationException = notifyPublication(serviceContext, dataStructureDefinitionMetamacDto, nextProcStatus, transitionResult.getStreamMessageException());
 
             if (notificationException != null) {

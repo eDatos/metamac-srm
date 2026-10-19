@@ -64,12 +64,12 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
     /**
      * Runs the transition over every URN and reports what happened with each one.
      */
-    protected BulkProcStatusTransitionOutcome executeTransitions(List<String> urns, ProcStatusEnum nextProcStatus, Boolean forceLatestFinal) {
+    protected BulkOperationOutcome executeTransitions(List<String> urns, ProcStatusEnum nextProcStatus, Boolean forceLatestFinal) {
 
         ServiceContext serviceContext = ServiceContextHolder.getCurrentServiceContext();
         ResourceProcStatusTransitionExecutor<T> executor = getExecutor();
 
-        BulkProcStatusTransitionOutcome outcome = new BulkProcStatusTransitionOutcome();
+        BulkOperationOutcome outcome = new BulkOperationOutcome();
         MetamacException failures = new MetamacException(new ArrayList<MetamacExceptionItem>());
         MetamacException warnings = new MetamacException(new ArrayList<MetamacExceptionItem>());
 
@@ -269,33 +269,4 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         return webTranslateExceptions.getTranslatedMessage(exceptionCode, locale, parameters);
     }
 
-    /**
-     * What happened with a whole bulk request: which resources made it, the tree of failures and the warnings about the ones that made it.
-     */
-    protected static class BulkProcStatusTransitionOutcome {
-
-        private final List<String>  updatedUrns = new ArrayList<String>();
-        private MetamacWebException failuresException;
-        private MetamacWebException notificationException;
-
-        public List<String> getUpdatedUrns() {
-            return updatedUrns;
-        }
-
-        public MetamacWebException getFailuresException() {
-            return failuresException;
-        }
-
-        public void setFailuresException(MetamacWebException failuresException) {
-            this.failuresException = failuresException;
-        }
-
-        public MetamacWebException getNotificationException() {
-            return notificationException;
-        }
-
-        public void setNotificationException(MetamacWebException notificationException) {
-            this.notificationException = notificationException;
-        }
-    }
 }

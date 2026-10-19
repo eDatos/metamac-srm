@@ -54,4 +54,13 @@ CREATE INDEX pk_tb_lis_annotation_types_title_fk ON tb_lis_annotation_types USIN
 CREATE INDEX pk_tb_resource_elements_short_name_fk ON tb_resource_elements USING btree (short_name_fk);
 CREATE INDEX pk_tb_resource_elements_comment_fk ON tb_resource_elements USING btree (comment_fk);
 
+-- Uniones del camino de publicación de un DSD. En las dos tablas la columna por la que se busca ocupa
+-- la segunda posición de la clave primaria, así que el índice de la clave primaria no las cubre.
+CREATE INDEX IX_TB_STRVERSION_COMPLIST_SV_FK ON TB_STRVERSION_COMPONENTLIST USING BTREE (STRUCTURE_VERSION_FK);
+CREATE INDEX IX_TB_COMPLIST_COMPONENT_CL_FK ON TB_COMPONENTLIST_COMPONENT USING BTREE (COMPONENT_LIST_FK);
+
+-- Búsqueda de artefactos por URN. El índice de trigramas que existe sobre esta columna está pensado
+-- para búsquedas por fragmento; para la igualdad hace falta un btree.
+CREATE INDEX IX_TB_ANNOTABLE_ARTEFACTS_URN ON TB_ANNOTABLE_ARTEFACTS USING BTREE (URN);
+
 commit;

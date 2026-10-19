@@ -232,6 +232,11 @@ public class OrganisationSchemeLifeCycleImpl extends LifeCycleImpl {
         }
 
         @Override
+        public Boolean canBeUsedAsDsdComponentRepresentation() {
+            return Boolean.FALSE;
+        }
+
+        @Override
         public Object mergeTemporal(ServiceContext ctx, Object srmResourceVersion) throws MetamacException {
             OrganisationSchemeVersionMetamac organisationSchemeVersionMetamac = (OrganisationSchemeVersionMetamac) srmResourceVersion;
             if (VersionUtil.isTemporalVersion(organisationSchemeVersionMetamac.getMaintainableArtefact().getVersionLogic())) {

@@ -237,7 +237,11 @@ public abstract class LifeCycleImpl implements LifeCycle {
         } else {
             sendStreamMessageResult = callback.notifyPublicationAfterCommit(srmResourceVersion);
         }
-        scheduleAssociatedDsdsNotification(ctx, srmResourceVersion);
+        // Looking for the DSDs that use this resource only makes sense when the resource can actually be used by one. For the rest it is a search that cannot match anything, and it is not cheap:
+        // it walks the whole graph of every candidate DSD.
+        if (callback.canBeUsedAsDsdComponentRepresentation()) {
+            scheduleAssociatedDsdsNotification(ctx, srmResourceVersion);
+        }
 
         return new ResourceVersionPublicationResult<>(sendStreamMessageResult.getContent(), sendStreamMessageResult.getExceptions(), srmResourceVersion);
     }
@@ -503,6 +507,11 @@ public abstract class LifeCycleImpl implements LifeCycle {
         // Other
         public MetamacExceptionItem buildExceptionItemWrongProcStatus(Object srmResourceVersion, String[] procStatusExpecteds);
         public Boolean canHaveCategorisations();
+        /**
+         * Whether this kind of resource can be the enumeration of the representation of a DSD component, which is the only way a DSD can end up referencing it. Only codelists and concept schemes
+         * can, so for the rest there is no point in looking for the DSDs that use them.
+         */
+        public Boolean canBeUsedAsDsdComponentRepresentation();
         public Object mergeTemporal(ServiceContext ctx, Object srmResourceVersion) throws MetamacException;
         public Boolean isTemporalToPublishExternally(ServiceContext ctx, Object srmResourceVersion) throws MetamacException;
         public SendStreamMessageResult notifyPublicationAfterCommit(Object message);

@@ -248,7 +248,6 @@ public class DsdListPresenter extends Presenter<DsdListPresenter.DsdListView, Ds
 
     @Override
     public void updateDsdsProcStatus(final List<String> urns, ProcStatusEnum nextProcStatus, final DsdBulkSelection selection) {
-        // forceLatestFinal is always null in bulk: the DSDs it would apply to are the ones of a foreign maintainer, and those are excluded precisely because the question cannot be asked per resource
         dispatcher.execute(new UpdateDsdsProcStatusAction(urns, nextProcStatus), new WaitingAsyncCallbackHandlingError<UpdateDsdsProcStatusResult>(this) {
 
             @Override

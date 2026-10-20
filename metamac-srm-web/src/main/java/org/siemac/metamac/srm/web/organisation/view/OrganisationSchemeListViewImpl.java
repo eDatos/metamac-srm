@@ -236,8 +236,8 @@ public class OrganisationSchemeListViewImpl extends LifeCycleBaseListViewImpl<Or
 
             @Override
             public boolean matches(ListGridRecord record) {
-                OrganisationSchemeMetamacBasicDto dto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
-                return OrganisationsClientSecurityUtils.canDeleteOrganisationScheme(dto.getLifeCycle().getProcStatus());
+                OrganisationSchemeMetamacBasicDto organisationSchemeMetamacDto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
+                return OrganisationsClientSecurityUtils.canDeleteOrganisationScheme(organisationSchemeMetamacDto.getLifeCycle().getProcStatus());
             }
         });
 
@@ -246,8 +246,8 @@ public class OrganisationSchemeListViewImpl extends LifeCycleBaseListViewImpl<Or
 
             @Override
             public boolean matches(ListGridRecord record) {
-                OrganisationSchemeMetamacBasicDto dto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
-                return OrganisationsClientSecurityUtils.canCancelOrganisationSchemeValidity(dto);
+                OrganisationSchemeMetamacBasicDto organisationSchemeMetamacDto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
+                return OrganisationsClientSecurityUtils.canCancelOrganisationSchemeValidity(organisationSchemeMetamacDto);
             }
         });
 
@@ -255,8 +255,8 @@ public class OrganisationSchemeListViewImpl extends LifeCycleBaseListViewImpl<Or
 
             @Override
             public boolean matches(ListGridRecord record) {
-                OrganisationSchemeMetamacBasicDto dto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
-                return OrganisationsClientSecurityUtils.canExportOrganisationScheme(dto.getVersionLogic());
+                OrganisationSchemeMetamacBasicDto organisationSchemeMetamacDto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
+                return OrganisationsClientSecurityUtils.canExportOrganisationScheme(organisationSchemeMetamacDto.getVersionLogic());
             }
         });
     }

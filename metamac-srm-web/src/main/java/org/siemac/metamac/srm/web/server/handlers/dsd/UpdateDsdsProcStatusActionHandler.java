@@ -33,7 +33,7 @@ public class UpdateDsdsProcStatusActionHandler
 
     @Override
     public UpdateDsdsProcStatusResult executeSecurityAction(UpdateDsdsProcStatusAction action) throws ActionException {
-        BulkOperationOutcome outcome = executeTransitions(action.getUrns(), action.getNextProcStatus(), action.getForceLatestFinal());
+        BulkOperationOutcome outcome = executeTransitions(action.getUrns(), action.getNextProcStatus());
 
         return new UpdateDsdsProcStatusResult.Builder(outcome.getUpdatedUrns()).failuresException(outcome.getFailuresException())
                 .notificationException(outcome.getNotificationException()).build();

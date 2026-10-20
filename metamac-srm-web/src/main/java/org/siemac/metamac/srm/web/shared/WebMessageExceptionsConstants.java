@@ -4,6 +4,7 @@ public class WebMessageExceptionsConstants {
 
     public static final String MAINTAINABLE_ARTEFACT_ERROR_RELATED_OPERATION_NOT_EXTERNALLY_PUBLISHED = "exception.srm.maintainable_artefact.related_operation_not_externally_published";
     public static final String MAINTAINABLE_ARTEFACT_ERROR_WRONG_PROC_STATUS_FOR_TRANSITION           = "exception.srm.maintainable_artefact.wrong_proc_status_for_transition";
+    public static final String MAINTAINABLE_ARTEFACT_ERROR_TEMPORAL_VERSION_IN_BULK                   = "exception.srm.maintainable_artefact.temporal_version_in_bulk";
 
     // Parent node of the error tree of a bulk life cycle operation: one per failed resource, identified by its URN, with the original causes hanging below
     public static final String ERROR_SEND_RESOURCE_TO_PRODUCTION_VALIDATION                           = "exception.srm.lifecycle.send_to_production_validation";

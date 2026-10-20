@@ -8,11 +8,11 @@ import java.util.List;
 
 import org.siemac.metamac.srm.core.concept.dto.ConceptSchemeMetamacBasicDto;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
-import org.siemac.metamac.srm.web.client.view.LifeCycleBaseListViewImpl;
 import org.siemac.metamac.srm.web.client.constants.SrmWebConstants;
 import org.siemac.metamac.srm.web.client.enums.ExportDetailEnum;
 import org.siemac.metamac.srm.web.client.enums.ExportReferencesEnum;
 import org.siemac.metamac.srm.web.client.utils.ResourceFieldUtils;
+import org.siemac.metamac.srm.web.client.view.LifeCycleBaseListViewImpl;
 import org.siemac.metamac.srm.web.client.widgets.VersionableResourcePaginatedCheckListGrid;
 import org.siemac.metamac.srm.web.concept.model.ds.ConceptSchemeDS;
 import org.siemac.metamac.srm.web.concept.model.record.ConceptSchemeRecord;
@@ -268,8 +268,8 @@ public class ConceptSchemeListViewImpl extends LifeCycleBaseListViewImpl<Concept
 
             @Override
             public boolean matches(ListGridRecord record) {
-                ConceptSchemeMetamacBasicDto dto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
-                return ConceptsClientSecurityUtils.canDeleteConceptScheme(dto.getLifeCycle().getProcStatus(), dto.getType(), CommonUtils.getRelatedOperationCode(dto));
+                ConceptSchemeMetamacBasicDto conceptSchemeMetamacDto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
+                return ConceptsClientSecurityUtils.canDeleteConceptScheme(conceptSchemeMetamacDto.getLifeCycle().getProcStatus(), conceptSchemeMetamacDto.getType(), CommonUtils.getRelatedOperationCode(conceptSchemeMetamacDto));
             }
         });
 
@@ -278,8 +278,8 @@ public class ConceptSchemeListViewImpl extends LifeCycleBaseListViewImpl<Concept
 
             @Override
             public boolean matches(ListGridRecord record) {
-                ConceptSchemeMetamacBasicDto dto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
-                return ConceptsClientSecurityUtils.canCancelConceptSchemeValidity(dto);
+                ConceptSchemeMetamacBasicDto conceptSchemeMetamacDto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
+                return ConceptsClientSecurityUtils.canCancelConceptSchemeValidity(conceptSchemeMetamacDto);
             }
         });
 
@@ -287,8 +287,8 @@ public class ConceptSchemeListViewImpl extends LifeCycleBaseListViewImpl<Concept
 
             @Override
             public boolean matches(ListGridRecord record) {
-                ConceptSchemeMetamacBasicDto dto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
-                return ConceptsClientSecurityUtils.canExportConceptScheme(dto.getVersionLogic());
+                ConceptSchemeMetamacBasicDto conceptSchemeMetamacDto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
+                return ConceptsClientSecurityUtils.canExportConceptScheme(conceptSchemeMetamacDto.getVersionLogic());
             }
         });
     }

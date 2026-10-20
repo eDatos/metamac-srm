@@ -25,10 +25,6 @@ public class UpdateDsdsProcStatus {
     @In(2)
     ProcStatusEnum      nextProcStatus;
 
-    @Optional
-    @In(3)
-    Boolean             forceLatestFinal;
-
     /**
      * URNs that completed the transition, to report "N out of M".
      */

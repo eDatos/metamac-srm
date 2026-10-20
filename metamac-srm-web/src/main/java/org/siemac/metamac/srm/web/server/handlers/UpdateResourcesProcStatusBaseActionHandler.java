@@ -3,16 +3,19 @@ package org.siemac.metamac.srm.web.server.handlers;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.commons.lang.StringUtils;
 import org.fornax.cartridges.sculptor.framework.errorhandling.ServiceContext;
 import org.siemac.metamac.core.common.exception.MetamacException;
 import org.siemac.metamac.core.common.exception.MetamacExceptionItem;
 import org.siemac.metamac.core.common.util.ServiceContextUtils;
+import org.siemac.metamac.core.common.util.shared.VersionUtil;
 import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Operation;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 import org.siemac.metamac.srm.web.server.rest.NoticesRestInternalFacade;
@@ -64,7 +67,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
     /**
      * Runs the transition over every URN and reports what happened with each one.
      */
-    protected BulkOperationOutcome executeTransitions(List<String> urns, ProcStatusEnum nextProcStatus, Boolean forceLatestFinal) {
+    protected BulkOperationOutcome executeTransitions(List<String> urns, ProcStatusEnum nextProcStatus) {
 
         ServiceContext serviceContext = ServiceContextHolder.getCurrentServiceContext();
         ResourceProcStatusTransitionExecutor<T> executor = getExecutor();
@@ -93,26 +96,11 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         List<MaintainableArtefactDto> updatedResources = new ArrayList<MaintainableArtefactDto>();
         List<MaintainableArtefactDto> resourcesWithStreamMessageError = new ArrayList<MaintainableArtefactDto>();
 
-        for (T resource : resources) {
-            String urn = resource.getUrn();
-            try {
-                ResourceProcStatusTransitionResult<T> transitionResult = executor.execute(serviceContext, resource, nextProcStatus, forceLatestFinal, operationsByCode);
-                outcome.getUpdatedUrns().add(urn);
+        TransitionContext context = new TransitionContext(serviceContext, executor, nextProcStatus, operationsByCode);
+        TransitionAccumulators accumulators = new TransitionAccumulators(outcome, failures, warnings, updatedResources, resourcesWithStreamMessageError);
 
-                // Tolerant contract: success is "it did not throw". Only resources that came back are notified, which leaves the door open to asynchronous transitions that return no resource.
-                T updatedResource = transitionResult.getUpdatedResource();
-                if (updatedResource != null) {
-                    updatedResources.add(updatedResource);
-                    if (transitionResult.hasStreamMessageException()) {
-                        resourcesWithStreamMessageError.add(updatedResource);
-                        addWarning(warnings, transitionResult.getStreamMessageException());
-                    }
-                }
-            } catch (MetamacException e) {
-                addFailure(failures, nextProcStatus, urn, e);
-            } catch (MetamacWebException e) {
-                addFailure(failures, nextProcStatus, urn, e);
-            }
+        for (T resource : resources) {
+            applyTransition(context, resource, accumulators);
         }
 
         notify(serviceContext, executor, nextProcStatus, updatedResources, resourcesWithStreamMessageError, warnings);
@@ -120,6 +108,95 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         outcome.setFailuresException(toWebException(failures));
         outcome.setNotificationException(toWebException(warnings));
         return outcome;
+    }
+
+    /**
+     * What {@link #applyTransition} needs from the batch and does not change across resources: the request context, the executor for this kind of resource, the transition being applied and the
+     * statistical operations already resolved for it.
+     */
+    private final class TransitionContext {
+
+        private final ServiceContext                          serviceContext;
+        private final ResourceProcStatusTransitionExecutor<T> executor;
+        private final ProcStatusEnum                          nextProcStatus;
+        private final Map<String, Operation>                  operationsByCode;
+
+        private TransitionContext(ServiceContext serviceContext, ResourceProcStatusTransitionExecutor<T> executor, ProcStatusEnum nextProcStatus, Map<String, Operation> operationsByCode) {
+            this.serviceContext = serviceContext;
+            this.executor = executor;
+            this.nextProcStatus = nextProcStatus;
+            this.operationsByCode = operationsByCode;
+        }
+    }
+
+    /**
+     * What {@link #applyTransition} fills in as the loop goes: the URNs to report back to the caller and the two trees of the final report.
+     */
+    private static final class TransitionAccumulators {
+
+        private final BulkOperationOutcome          outcome;
+        private final MetamacException              failures;
+        private final MetamacException              warnings;
+        private final List<MaintainableArtefactDto> updatedResources;
+        private final List<MaintainableArtefactDto> resourcesWithStreamMessageError;
+
+        private TransitionAccumulators(BulkOperationOutcome outcome, MetamacException failures, MetamacException warnings, List<MaintainableArtefactDto> updatedResources,
+                List<MaintainableArtefactDto> resourcesWithStreamMessageError) {
+            this.outcome = outcome;
+            this.failures = failures;
+            this.warnings = warnings;
+            this.updatedResources = updatedResources;
+            this.resourcesWithStreamMessageError = resourcesWithStreamMessageError;
+        }
+    }
+
+    /**
+     * Runs the transition over a single resource and records the outcome in the shared accumulators. Never throws: every exception becomes an entry in {@code failures} instead.
+     */
+    private void applyTransition(TransitionContext context, T resource, TransitionAccumulators accumulators) {
+
+        String urn = resource.getUrn();
+        if (isTemporalVersion(resource)) {
+            addFailure(accumulators.failures, context.nextProcStatus, urn, buildTemporalVersionException(urn));
+            return;
+        }
+        try {
+            // forceLatestFinal is always null here: it only has an effect on imported resources of a foreign maintainer, and the detail page asks for it one resource at a time. Those are left
+            // out of the bulk selection precisely because the question cannot be asked fifty times at once.
+            ResourceProcStatusTransitionResult<T> transitionResult = context.executor.execute(context.serviceContext, resource, context.nextProcStatus, null, context.operationsByCode);
+            accumulators.outcome.getUpdatedUrns().add(urn);
+
+            // Tolerant contract: success is "it did not throw". Only resources that came back are notified, which leaves the door open to asynchronous transitions that return no resource.
+            T updatedResource = transitionResult.getUpdatedResource();
+            if (updatedResource != null) {
+                accumulators.updatedResources.add(updatedResource);
+                if (transitionResult.hasStreamMessageException()) {
+                    accumulators.resourcesWithStreamMessageError.add(updatedResource);
+                    addWarning(accumulators.warnings, transitionResult.getStreamMessageException());
+                }
+            }
+        } catch (MetamacException e) {
+            addFailure(accumulators.failures, context.nextProcStatus, urn, e);
+        } catch (MetamacWebException e) {
+            addFailure(accumulators.failures, context.nextProcStatus, urn, e);
+        }
+    }
+
+    /**
+     * A temporal version is refused here even though the detail page allows it. Publishing one internally merges the resource into the version it replaces, changes its urn and, when that version
+     * was externally published, chains an external publication that nobody asked for. That is a decision to be taken resource by resource, not in a batch of fifty.
+     * <p>
+     * The client already leaves them out of the selection, but that is a matter of usability: the listing on screen may be stale, and this is the only place where the check is made against the
+     * resource as it is right now.
+     * </p>
+     */
+    private boolean isTemporalVersion(T resource) {
+        return StringUtils.isNotBlank(resource.getVersionLogic()) && VersionUtil.isTemporalVersion(resource.getVersionLogic());
+    }
+
+    private MetamacWebException buildTemporalVersionException(String urn) {
+        String exceptionCode = WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_TEMPORAL_VERSION_IN_BULK;
+        return new MetamacWebException(exceptionCode, getTranslatedMessage(exceptionCode, urn));
     }
 
     /**
@@ -140,13 +217,17 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
             }
         }
 
-        try {
-            return statisticalOperationsRestInternalFacade.retrieveOperations(serviceContext, operationCodes);
-        } catch (MetamacWebException e) {
-            // The operations API is unreachable, so no resource can be checked. Report it once and let the loop fail every resource with the "operation not externally published" error.
-            addWarning(failures, e);
-            return Collections.emptyMap();
+        Map<String, Operation> operationsByCode = new HashMap<String, Operation>();
+        for (String operationCode : operationCodes) {
+            try {
+                operationsByCode.put(operationCode, statisticalOperationsRestInternalFacade.retrieveOperation(serviceContext, operationCode));
+            } catch (MetamacWebException e) {
+                // One operation that cannot be read must not bring the whole batch down: only the resources of this one are left without it, and they fail on their own. The cause is reported
+                // here once because the error each of them gets says that the operation is not externally published, which misleads when the real problem is that it could not be read.
+                addWarning(failures, e);
+            }
         }
+        return operationsByCode;
     }
 
     /**

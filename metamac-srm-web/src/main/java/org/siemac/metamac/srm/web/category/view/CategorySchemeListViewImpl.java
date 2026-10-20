@@ -245,8 +245,8 @@ public class CategorySchemeListViewImpl extends LifeCycleBaseListViewImpl<Catego
 
             @Override
             public boolean matches(ListGridRecord record) {
-                CategorySchemeMetamacBasicDto dto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
-                return CategoriesClientSecurityUtils.canDeleteCategoryScheme(dto.getLifeCycle().getProcStatus());
+                CategorySchemeMetamacBasicDto categorySchemeMetamacDto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
+                return CategoriesClientSecurityUtils.canDeleteCategoryScheme(categorySchemeMetamacDto.getLifeCycle().getProcStatus());
             }
         });
 
@@ -255,8 +255,8 @@ public class CategorySchemeListViewImpl extends LifeCycleBaseListViewImpl<Catego
 
             @Override
             public boolean matches(ListGridRecord record) {
-                CategorySchemeMetamacBasicDto dto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
-                return CategoriesClientSecurityUtils.canCancelCategorySchemeValidity(dto);
+                CategorySchemeMetamacBasicDto categorySchemeMetamacDto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
+                return CategoriesClientSecurityUtils.canCancelCategorySchemeValidity(categorySchemeMetamacDto);
             }
         });
 
@@ -264,8 +264,8 @@ public class CategorySchemeListViewImpl extends LifeCycleBaseListViewImpl<Catego
 
             @Override
             public boolean matches(ListGridRecord record) {
-                CategorySchemeMetamacBasicDto dto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
-                return CategoriesClientSecurityUtils.canExportCategoryScheme(dto.getVersionLogic());
+                CategorySchemeMetamacBasicDto categorySchemeMetamacDto = ((CategorySchemeRecord) record).getCategorySchemeBasicDto();
+                return CategoriesClientSecurityUtils.canExportCategoryScheme(categorySchemeMetamacDto.getVersionLogic());
             }
         });
     }

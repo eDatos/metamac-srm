@@ -5,8 +5,8 @@ import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getMessages;
 
 import java.util.List;
 
-import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacBasicDto;
 import org.siemac.metamac.core.common.util.shared.VersionUtil;
+import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacBasicDto;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
 import org.siemac.metamac.srm.web.client.constants.SrmWebConstants;
@@ -20,9 +20,9 @@ import org.siemac.metamac.srm.web.client.widgets.DsdPaginatedListGrid;
 import org.siemac.metamac.srm.web.dsd.model.ds.DataStructureDefinitionDS;
 import org.siemac.metamac.srm.web.dsd.presenter.DsdListPresenter;
 import org.siemac.metamac.srm.web.dsd.utils.CommonUtils;
-import org.siemac.metamac.srm.web.dsd.utils.DsdClientSecurityUtils;
 import org.siemac.metamac.srm.web.dsd.utils.DsdBulkExclusionReasonEnum;
 import org.siemac.metamac.srm.web.dsd.utils.DsdBulkSelection;
+import org.siemac.metamac.srm.web.dsd.utils.DsdClientSecurityUtils;
 import org.siemac.metamac.srm.web.dsd.view.handlers.DsdListUiHandlers;
 import org.siemac.metamac.srm.web.dsd.widgets.DsdSearchSectionStack;
 import org.siemac.metamac.srm.web.dsd.widgets.ExportSdmxResourceWindow;
@@ -313,15 +313,26 @@ public class DsdListViewImpl extends LifeCycleBaseListViewImpl<DsdListUiHandlers
         }
         for (int i = 0; i < records.length; i++) {
             DataStructureDefinitionMetamacBasicDto dsd = ((DsdRecord) records[i]).getDsdBasicDto();
-            if (VersionUtil.isTemporalVersion(dsd.getVersionLogic())) {
-                selection.addExcluded(DsdBulkExclusionReasonEnum.TEMPORAL_VERSION);
-            } else if (ProcStatusEnum.INTERNALLY_PUBLISHED.equals(nextProcStatus) && !org.siemac.metamac.srm.web.client.utils.CommonUtils.isDefaultMaintainer(dsd.getMaintainer())) {
-                selection.addExcluded(DsdBulkExclusionReasonEnum.NON_DEFAULT_MAINTAINER);
+            DsdBulkExclusionReasonEnum reason = getExclusionReason(dsd, nextProcStatus);
+            if (reason != null) {
+                selection.addExcluded(reason);
             } else {
                 selection.addEligible(dsd.getUrn());
             }
         }
         return selection;
+    }
+
+    /**
+     * Why a DSD would be left out of the given bulk action, or {@code null} if it is eligible. The single rule behind {@link #splitSelection} and {@link #hasEligibleRecord}.
+     */
+    private DsdBulkExclusionReasonEnum getExclusionReason(DataStructureDefinitionMetamacBasicDto dsd, ProcStatusEnum nextProcStatus) {
+        if (VersionUtil.isTemporalVersion(dsd.getVersionLogic())) {
+            return DsdBulkExclusionReasonEnum.TEMPORAL_VERSION;
+        } else if (ProcStatusEnum.INTERNALLY_PUBLISHED.equals(nextProcStatus) && !org.siemac.metamac.srm.web.client.utils.CommonUtils.isDefaultMaintainer(dsd.getMaintainer())) {
+            return DsdBulkExclusionReasonEnum.NON_DEFAULT_MAINTAINER;
+        }
+        return null;
     }
 
     private String buildConfirmationMessage(ProcStatusEnum nextProcStatus, DsdBulkSelection selection) {
@@ -362,11 +373,23 @@ public class DsdListViewImpl extends LifeCycleBaseListViewImpl<DsdListUiHandlers
                 return DsdClientSecurityUtils.canChangeDsdProcStatusTo(((DsdRecord) record).getDsdBasicDto(), nextProcStatus);
             }
         });
-        if (allowed && !splitSelection(nextProcStatus).isEmpty()) {
+        if (allowed && hasEligibleRecord(records, nextProcStatus)) {
             button.show();
         } else {
             button.hide();
         }
+    }
+
+    /**
+     * Whether at least one of the records would be eligible for the action, without building the full {@link DsdBulkSelection} breakdown that only the confirmation message needs.
+     */
+    private boolean hasEligibleRecord(ListGridRecord[] records, ProcStatusEnum nextProcStatus) {
+        for (int i = 0; i < records.length; i++) {
+            if (getExclusionReason(((DsdRecord) records[i]).getDsdBasicDto(), nextProcStatus) == null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

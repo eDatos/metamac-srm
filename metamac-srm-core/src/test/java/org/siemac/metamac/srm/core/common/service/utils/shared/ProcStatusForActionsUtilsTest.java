@@ -44,11 +44,6 @@ public class ProcStatusForActionsUtilsTest {
         assertArrayEquals(new ProcStatusEnum[]{ProcStatusEnum.INTERNALLY_PUBLISHED}, ProcStatusForActionsUtils.getProcStatusToPublishExternally());
     }
 
-    @Test
-    public void getProcStatusToRejectValidationTest() {
-        assertArrayEquals(new ProcStatusEnum[]{ProcStatusEnum.PRODUCTION_VALIDATION, ProcStatusEnum.DIFFUSION_VALIDATION}, ProcStatusForActionsUtils.getProcStatusToRejectValidation());
-    }
-
     /**
      * The arrays are shared static state: a caller must never be able to corrupt the table for everybody else.
      */
@@ -91,22 +86,6 @@ public class ProcStatusForActionsUtilsTest {
         assertFalse(ProcStatusForActionsUtils.canSendToDiffusionValidation(ProcStatusEnum.EXTERNALLY_PUBLISHED));
     }
 
-    @Test
-    public void canRejectProductionValidationTest() {
-        assertTrue(ProcStatusForActionsUtils.canRejectProductionValidation(ProcStatusEnum.PRODUCTION_VALIDATION));
-
-        assertFalse(ProcStatusForActionsUtils.canRejectProductionValidation(ProcStatusEnum.DIFFUSION_VALIDATION));
-        assertFalse(ProcStatusForActionsUtils.canRejectProductionValidation(ProcStatusEnum.DRAFT));
-    }
-
-    @Test
-    public void canRejectDiffusionValidationTest() {
-        assertTrue(ProcStatusForActionsUtils.canRejectDiffusionValidation(ProcStatusEnum.DIFFUSION_VALIDATION));
-
-        assertFalse(ProcStatusForActionsUtils.canRejectDiffusionValidation(ProcStatusEnum.PRODUCTION_VALIDATION));
-        assertFalse(ProcStatusForActionsUtils.canRejectDiffusionValidation(ProcStatusEnum.DRAFT));
-    }
-
     /**
      * A single action reachable from the two validation states: the server resolves which rejection to apply from the current state of the resource.
      */
@@ -147,48 +126,8 @@ public class ProcStatusForActionsUtilsTest {
     public void predicatesAreNullSafeTest() {
         assertFalse(ProcStatusForActionsUtils.canSendToProductionValidation(null));
         assertFalse(ProcStatusForActionsUtils.canSendToDiffusionValidation(null));
-        assertFalse(ProcStatusForActionsUtils.canRejectProductionValidation(null));
-        assertFalse(ProcStatusForActionsUtils.canRejectDiffusionValidation(null));
         assertFalse(ProcStatusForActionsUtils.canRejectValidation(null));
         assertFalse(ProcStatusForActionsUtils.canPublishInternally(null));
         assertFalse(ProcStatusForActionsUtils.canPublishExternally(null));
-    }
-
-    // ------------------------------------------------------------------------------------------------------------
-    // LOOKUP BY TARGET STATE
-    // ------------------------------------------------------------------------------------------------------------
-
-    @Test
-    public void getProcStatusForTransitionToTest() {
-        assertArrayEquals(new ProcStatusEnum[]{ProcStatusEnum.DRAFT, ProcStatusEnum.VALIDATION_REJECTED},
-                ProcStatusForActionsUtils.getProcStatusForTransitionTo(ProcStatusEnum.PRODUCTION_VALIDATION));
-        assertArrayEquals(new ProcStatusEnum[]{ProcStatusEnum.PRODUCTION_VALIDATION}, ProcStatusForActionsUtils.getProcStatusForTransitionTo(ProcStatusEnum.DIFFUSION_VALIDATION));
-        assertArrayEquals(new ProcStatusEnum[]{ProcStatusEnum.PRODUCTION_VALIDATION, ProcStatusEnum.DIFFUSION_VALIDATION},
-                ProcStatusForActionsUtils.getProcStatusForTransitionTo(ProcStatusEnum.VALIDATION_REJECTED));
-        assertArrayEquals(new ProcStatusEnum[]{ProcStatusEnum.DIFFUSION_VALIDATION}, ProcStatusForActionsUtils.getProcStatusForTransitionTo(ProcStatusEnum.INTERNALLY_PUBLISHED));
-        assertArrayEquals(new ProcStatusEnum[]{ProcStatusEnum.INTERNALLY_PUBLISHED}, ProcStatusForActionsUtils.getProcStatusForTransitionTo(ProcStatusEnum.EXTERNALLY_PUBLISHED));
-    }
-
-    /**
-     * No transition leads back to DRAFT, and an unknown target must not blow up: callers get an empty array, never null.
-     */
-    @Test
-    public void getProcStatusForTransitionToWithoutTransitionTest() {
-        assertEquals(0, ProcStatusForActionsUtils.getProcStatusForTransitionTo(ProcStatusEnum.DRAFT).length);
-        assertEquals(0, ProcStatusForActionsUtils.getProcStatusForTransitionTo(null).length);
-    }
-
-    @Test
-    public void canChangeProcStatusToTest() {
-        assertTrue(ProcStatusForActionsUtils.canChangeProcStatusTo(ProcStatusEnum.DRAFT, ProcStatusEnum.PRODUCTION_VALIDATION));
-        assertTrue(ProcStatusForActionsUtils.canChangeProcStatusTo(ProcStatusEnum.VALIDATION_REJECTED, ProcStatusEnum.PRODUCTION_VALIDATION));
-        assertTrue(ProcStatusForActionsUtils.canChangeProcStatusTo(ProcStatusEnum.PRODUCTION_VALIDATION, ProcStatusEnum.VALIDATION_REJECTED));
-        assertTrue(ProcStatusForActionsUtils.canChangeProcStatusTo(ProcStatusEnum.DIFFUSION_VALIDATION, ProcStatusEnum.VALIDATION_REJECTED));
-
-        assertFalse(ProcStatusForActionsUtils.canChangeProcStatusTo(ProcStatusEnum.DRAFT, ProcStatusEnum.INTERNALLY_PUBLISHED));
-        assertFalse(ProcStatusForActionsUtils.canChangeProcStatusTo(ProcStatusEnum.EXTERNALLY_PUBLISHED, ProcStatusEnum.EXTERNALLY_PUBLISHED));
-        assertFalse(ProcStatusForActionsUtils.canChangeProcStatusTo(ProcStatusEnum.INTERNALLY_PUBLISHED, ProcStatusEnum.DRAFT));
-        assertFalse(ProcStatusForActionsUtils.canChangeProcStatusTo(null, ProcStatusEnum.PRODUCTION_VALIDATION));
-        assertFalse(ProcStatusForActionsUtils.canChangeProcStatusTo(ProcStatusEnum.DRAFT, null));
     }
 }

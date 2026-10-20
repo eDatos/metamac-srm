@@ -12,19 +12,15 @@
 --   TB_STRVERSION_COMPONENTLIST  PK (COMPONENT_LIST_FK, STRUCTURE_VERSION_FK) -> se busca por la 2a
 --   TB_COMPONENTLIST_COMPONENT   PK (COMPONENT_FK, COMPONENT_LIST_FK)         -> se busca por la 2a
 --
--- Medido con Glowroot: esas consultas se ejecutan 7 veces por cada DSD publicado.
---
 -- Las mismas dos uniones aparecen en la comprobación de recursos relacionados de la publicación
 -- interna, que busca qué DSD usan un recurso dado. Esa consulta, además, filtra por el URN del
--- artefacto, y sobre esa columna sólo existe un índice GIN de trigramas, pensado para búsquedas por
--- fragmento: sirve para la igualdad, pero mucho peor que un btree. Medido con Glowroot: 2,24 segundos
--- por cada DSD, devolviendo cero filas.
+-- artefacto.
 -- --------------------------------------------------------------------------------------------------
 
-CREATE INDEX IX_TB_STRVERSION_COMPLIST_SV_FK ON TB_STRVERSION_COMPONENTLIST USING BTREE (STRUCTURE_VERSION_FK);
+CREATE INDEX pk_tb_strversion_componentlist_structure_version_fk ON tb_strversion_componentlist USING btree (structure_version_fk);
 
-CREATE INDEX IX_TB_COMPLIST_COMPONENT_CL_FK ON TB_COMPONENTLIST_COMPONENT USING BTREE (COMPONENT_LIST_FK);
+CREATE INDEX pk_tb_componentlist_component_component_list_fk ON tb_componentlist_component USING btree (component_list_fk);
 
-CREATE INDEX IX_TB_ANNOTABLE_ARTEFACTS_URN ON TB_ANNOTABLE_ARTEFACTS USING BTREE (URN);
+CREATE INDEX pk_tb_annotable_artefacts_urn ON tb_annotable_artefacts USING btree (urn);
 
 commit;

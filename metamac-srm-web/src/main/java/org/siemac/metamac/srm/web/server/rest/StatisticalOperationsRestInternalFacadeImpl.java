@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 public class StatisticalOperationsRestInternalFacadeImpl implements StatisticalOperationsRestInternalFacade {
 
     @Autowired
-    private RestApiLocator         restApiLocator;
+    private RestApiLocator     restApiLocator;
 
     @Autowired
     private RestExceptionUtils restExceptionUtils;

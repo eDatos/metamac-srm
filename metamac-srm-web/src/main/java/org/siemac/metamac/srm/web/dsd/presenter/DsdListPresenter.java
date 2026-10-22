@@ -3,6 +3,7 @@ package org.siemac.metamac.srm.web.dsd.presenter;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getMessages;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.siemac.metamac.core.common.util.shared.StringUtils;
@@ -50,6 +51,8 @@ import org.siemac.metamac.web.common.client.enums.MessageTypeEnum;
 import org.siemac.metamac.web.common.client.events.SetTitleEvent;
 import org.siemac.metamac.web.common.client.events.ShowMessageEvent;
 import org.siemac.metamac.web.common.client.utils.WaitingAsyncCallbackHandlingError;
+import org.siemac.metamac.web.common.shared.exception.MetamacWebException;
+import org.siemac.metamac.web.common.shared.exception.MetamacWebExceptionItem;
 
 import com.arte.statistic.sdmx.v2_1.domain.enume.srm.domain.RelatedResourceTypeEnum;
 import com.google.gwt.event.shared.GwtEvent.Type;
@@ -277,9 +280,12 @@ public class DsdListPresenter extends Presenter<DsdListPresenter.DsdListView, Ds
         int updatedCount = result.getUpdatedUrns() == null ? 0 : result.getUpdatedUrns().size();
         String exclusionsText = buildExclusionsText(selection);
 
+        // Both trees travel in the same panel: a partial run carries failures of its own and, at the same time, warnings about the ones that did go through
+        MetamacWebException reportedException = mergeExceptions(result.getFailuresException(), result.getNotificationException());
+
         if (updatedCount == 0 && requestedCount > 0) {
             String message = getConstants().dsdsBulkNoneUpdated() + exclusionsText;
-            DsdListPresenter.this.fireEvent(new ShowMessageEvent(message, result.getFailuresException(), MessageTypeEnum.ERROR));
+            DsdListPresenter.this.fireEvent(new ShowMessageEvent(message, reportedException, MessageTypeEnum.ERROR));
             return;
         }
 
@@ -289,15 +295,29 @@ public class DsdListPresenter extends Presenter<DsdListPresenter.DsdListView, Ds
                 : getMessages().dsdsBulkUpdated(String.valueOf(updatedCount));
         message = message + exclusionsText;
 
-        if (partial) {
-            ShowMessageEvent.fireWarningMessageWithError(DsdListPresenter.this, message, result.getFailuresException());
-        } else if (result.getNotificationException() != null) {
-            ShowMessageEvent.fireWarningMessageWithError(DsdListPresenter.this, message, result.getNotificationException());
-        } else if (selection.hasExclusions()) {
-            ShowMessageEvent.fireWarningMessageWithError(DsdListPresenter.this, message, null);
+        // A partial run is always worth reading, even in the unlikely case that nothing came back to hang below the message
+        if (partial || reportedException != null || selection.hasExclusions()) {
+            ShowMessageEvent.fireWarningMessageWithError(DsdListPresenter.this, message, reportedException);
         } else {
             ShowMessageEvent.fireSuccessMessage(DsdListPresenter.this, message);
         }
+    }
+
+    /**
+     * Joins the two trees the server reports into the single one the panel can show, without touching either of them: what failed and what went through but is worth warning about are told apart by
+     * their own wording, not by arriving in separate messages.
+     */
+    private MetamacWebException mergeExceptions(MetamacWebException failuresException, MetamacWebException notificationException) {
+        if (failuresException == null) {
+            return notificationException;
+        }
+        if (notificationException == null) {
+            return failuresException;
+        }
+        List<MetamacWebExceptionItem> items = new ArrayList<MetamacWebExceptionItem>();
+        items.addAll(failuresException.getWebExceptionItems());
+        items.addAll(notificationException.getWebExceptionItems());
+        return new MetamacWebException(items);
     }
 
     /**

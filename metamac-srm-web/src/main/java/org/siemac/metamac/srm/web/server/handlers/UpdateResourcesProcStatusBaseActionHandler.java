@@ -96,7 +96,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         Map<String, Operation> operationsByCode = retrieveOperationsByCode(serviceContext, executor, resources, nextProcStatus, failures);
 
         // Pass 2: apply the transition, never stopping at the first failure
-        List<MaintainableArtefactDto> updatedResources = new ArrayList<MaintainableArtefactDto>();
+        List<T> updatedResources = new ArrayList<T>();
         List<MaintainableArtefactDto> resourcesWithStreamMessageError = new ArrayList<MaintainableArtefactDto>();
 
         TransitionContext context = new TransitionContext(serviceContext, executor, nextProcStatus, operationsByCode);
@@ -135,15 +135,15 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
     /**
      * What {@link #applyTransition} fills in as the loop goes: the URNs to report back to the caller and the two trees of the final report.
      */
-    private static final class TransitionAccumulators {
+    private final class TransitionAccumulators {
 
         private final BulkOperationOutcome          outcome;
         private final MetamacException              failures;
         private final MetamacException              warnings;
-        private final List<MaintainableArtefactDto> updatedResources;
+        private final List<T>                       updatedResources;
         private final List<MaintainableArtefactDto> resourcesWithStreamMessageError;
 
-        private TransitionAccumulators(BulkOperationOutcome outcome, MetamacException failures, MetamacException warnings, List<MaintainableArtefactDto> updatedResources,
+        private TransitionAccumulators(BulkOperationOutcome outcome, MetamacException failures, MetamacException warnings, List<T> updatedResources,
                 List<MaintainableArtefactDto> resourcesWithStreamMessageError) {
             this.outcome = outcome;
             this.failures = failures;
@@ -237,9 +237,13 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
     }
 
     /**
-     * One single notice carrying every resource, not one notice per resource: SRM does not target notices by statistical operation, so there is nothing to group by.
+     * Notices of the whole batch, never one per resource.
+     * <p>
+     * How far the publication notice reaches is decided by the executor, because it depends on the kind of resource. The messaging error notice does not: it is the same for everyone, so it stays
+     * here, and it goes out as a single notice carrying every resource that failed to be published to the stream.
+     * </p>
      */
-    private void notify(ServiceContext serviceContext, ResourceProcStatusTransitionExecutor<T> executor, ProcStatusEnum nextProcStatus, List<MaintainableArtefactDto> updatedResources,
+    private void notify(ServiceContext serviceContext, ResourceProcStatusTransitionExecutor<T> executor, ProcStatusEnum nextProcStatus, List<T> updatedResources,
             List<MaintainableArtefactDto> resourcesWithStreamMessageError, MetamacException warnings) {
 
         if (updatedResources.isEmpty()) {
@@ -247,11 +251,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         }
 
         try {
-            if (ProcStatusEnum.INTERNALLY_PUBLISHED.equals(nextProcStatus)) {
-                noticesRestInternalFacade.createInternalPublicationNotificationForResources(serviceContext, updatedResources, executor.getResourceType());
-            } else if (ProcStatusEnum.EXTERNALLY_PUBLISHED.equals(nextProcStatus)) {
-                noticesRestInternalFacade.createExternalPublicationNotificationForResources(serviceContext, updatedResources, executor.getResourceType());
-            }
+            executor.createPublicationNotification(serviceContext, updatedResources, nextProcStatus);
         } catch (MetamacWebException e) {
             addWarning(warnings, e);
         }

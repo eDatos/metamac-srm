@@ -95,11 +95,8 @@ public class UpdateDsdProcStatusActionHandlder extends SecurityActionHandler<Upd
 
         MetamacWebException notificationException = streamMessageException;
         try {
-            if (publishedInternally) {
-                noticesRestInternalFacade.createInternalPublicationNotification(serviceContext, dataStructureDefinitionMetamacDto, TypeExternalArtefactsEnum.DATASTRUCTURE);
-            } else {
-                noticesRestInternalFacade.createExternalPublicationNotification(serviceContext, dataStructureDefinitionMetamacDto, TypeExternalArtefactsEnum.DATASTRUCTURE);
-            }
+            // Through the executor, so that publishing one DSD and publishing fifty reach exactly the same audience
+            dsdProcStatusTransitionExecutor.createPublicationNotification(serviceContext, Collections.singletonList(dataStructureDefinitionMetamacDto), nextProcStatus);
         } catch (MetamacWebException e) {
             if (notificationException == null) {
                 return e;

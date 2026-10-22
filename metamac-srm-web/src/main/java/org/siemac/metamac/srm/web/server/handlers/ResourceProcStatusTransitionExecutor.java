@@ -1,5 +1,6 @@
 package org.siemac.metamac.srm.web.server.handlers;
 
+import java.util.List;
 import java.util.Map;
 
 import org.fornax.cartridges.sculptor.framework.errorhandling.ServiceContext;
@@ -47,4 +48,16 @@ public interface ResourceProcStatusTransitionExecutor<T extends MaintainableArte
      */
     ResourceProcStatusTransitionResult<T> execute(ServiceContext serviceContext, T resource, ProcStatusEnum nextProcStatus, Boolean forceLatestFinal, Map<String, Operation> operationsByCode)
             throws MetamacException, MetamacWebException;
+
+    /**
+     * Sends the publication notice for the resources that went through, when the transition was a publication; does nothing otherwise.
+     * <p>
+     * Who a publication notice reaches is decided per kind of resource — the DSD narrows it by profile and by statistical operation, the rest do not — so the bulk handler cannot write it once for
+     * everyone and asks the executor instead.
+     * </p>
+     *
+     * @param publishedResources resources that completed the transition, never empty
+     * @throws MetamacWebException if any notice could not be sent, carrying every failure. Publication already happened, so this is reported as a warning and never undoes anything
+     */
+    void createPublicationNotification(ServiceContext serviceContext, List<T> publishedResources, ProcStatusEnum nextProcStatus) throws MetamacWebException;
 }

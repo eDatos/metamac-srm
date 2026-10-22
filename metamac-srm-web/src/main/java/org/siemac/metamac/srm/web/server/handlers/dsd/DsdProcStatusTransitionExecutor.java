@@ -1,6 +1,7 @@
 package org.siemac.metamac.srm.web.server.handlers.dsd;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -16,6 +17,7 @@ import org.siemac.metamac.srm.core.facade.serviceapi.SrmCoreServiceFacade;
 import org.siemac.metamac.srm.core.serviceimpl.result.ResourceVersionPublicationResult;
 import org.siemac.metamac.srm.web.server.handlers.ResourceProcStatusTransitionExecutor;
 import org.siemac.metamac.srm.web.server.handlers.ResourceProcStatusTransitionResult;
+import org.siemac.metamac.srm.web.server.rest.NoticesRestInternalFacade;
 import org.siemac.metamac.srm.web.shared.WebMessageExceptionsConstants;
 import org.siemac.metamac.web.common.server.utils.WebExceptionUtils;
 import org.siemac.metamac.web.common.server.utils.WebTranslateExceptions;
@@ -37,14 +39,30 @@ import org.springframework.stereotype.Component;
 public class DsdProcStatusTransitionExecutor implements ResourceProcStatusTransitionExecutor<DataStructureDefinitionMetamacDto> {
 
     @Autowired
-    private SrmCoreServiceFacade   srmCoreServiceFacade;
+    private SrmCoreServiceFacade      srmCoreServiceFacade;
 
     @Autowired
-    private WebTranslateExceptions webTranslateExceptions;
+    private WebTranslateExceptions    webTranslateExceptions;
+
+    @Autowired
+    private NoticesRestInternalFacade noticesRestInternalFacade;
 
     @Override
     public DataStructureDefinitionMetamacDto retrieveResourceByUrn(ServiceContext serviceContext, String urn) throws MetamacException {
         return srmCoreServiceFacade.retrieveDataStructureDefinitionByUrn(serviceContext, urn);
+    }
+
+    /**
+     * The notice of a DSD is narrowed by profile and by the statistical operation of each resource, which is why it does not go through the generic path the other resources use. The facade takes
+     * care of splitting a batch that mixes several operations.
+     */
+    @Override
+    public void createPublicationNotification(ServiceContext serviceContext, List<DataStructureDefinitionMetamacDto> publishedDsds, ProcStatusEnum nextProcStatus) throws MetamacWebException {
+        if (ProcStatusEnum.INTERNALLY_PUBLISHED.equals(nextProcStatus)) {
+            noticesRestInternalFacade.createInternalPublicationNotificationForDsds(serviceContext, publishedDsds);
+        } else if (ProcStatusEnum.EXTERNALLY_PUBLISHED.equals(nextProcStatus)) {
+            noticesRestInternalFacade.createExternalPublicationNotificationForDsds(serviceContext, publishedDsds);
+        }
     }
 
     @Override

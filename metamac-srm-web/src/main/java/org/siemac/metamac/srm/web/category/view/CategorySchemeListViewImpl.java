@@ -3,7 +3,6 @@ package org.siemac.metamac.srm.web.category.view;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 import static org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.siemac.metamac.srm.core.category.dto.CategorySchemeMetamacBasicDto;
@@ -99,7 +98,7 @@ public class CategorySchemeListViewImpl extends LifeCycleBaseListViewImpl<Catego
 
             @Override
             public void onClick(ClickEvent event) {
-                List<String> urns = getUrnsFromSelectedCategorySchemes();
+                List<String> urns = getSelectedUrns(categorySchemesList.getListGrid());
                 if (!urns.isEmpty()) {
                     showExportationWindow(urns);
                 }
@@ -122,7 +121,7 @@ public class CategorySchemeListViewImpl extends LifeCycleBaseListViewImpl<Catego
 
             @Override
             public void onClick(ClickEvent event) {
-                getUiHandlers().cancelValidity(getUrnsFromSelectedCategorySchemes());
+                getUiHandlers().cancelValidity(getSelectedUrns(categorySchemesList.getListGrid()));
             }
         });
 
@@ -167,7 +166,7 @@ public class CategorySchemeListViewImpl extends LifeCycleBaseListViewImpl<Catego
 
             @Override
             public void onClick(ClickEvent event) {
-                getUiHandlers().deleteCategorySchemes(getUrnsFromSelectedCategorySchemes());
+                getUiHandlers().deleteCategorySchemes(getSelectedUrns(categorySchemesList.getListGrid()));
                 deleteConfirmationWindow.hide();
             }
         });
@@ -228,15 +227,6 @@ public class CategorySchemeListViewImpl extends LifeCycleBaseListViewImpl<Catego
     @Override
     public CategorySchemeWebCriteria getCategorySchemeWebCriteria() {
         return searchSectionStack.getCategorySchemeWebCriteria();
-    }
-
-    private List<String> getUrnsFromSelectedCategorySchemes() {
-        List<String> urns = new ArrayList<String>();
-        for (ListGridRecord record : categorySchemesList.getListGrid().getSelectedRecords()) {
-            CategorySchemeRecord schemeRecord = (CategorySchemeRecord) record;
-            urns.add(schemeRecord.getUrn());
-        }
-        return urns;
     }
 
     @Override

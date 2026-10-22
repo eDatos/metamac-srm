@@ -17,7 +17,6 @@ import org.siemac.metamac.srm.web.code.model.ds.CodelistDS;
 import org.siemac.metamac.srm.web.code.model.record.CodelistRecord;
 import org.siemac.metamac.srm.web.code.presenter.CodelistListPresenter;
 import org.siemac.metamac.srm.web.code.utils.CodesClientSecurityUtils;
-import org.siemac.metamac.srm.web.code.utils.CommonUtils;
 import org.siemac.metamac.srm.web.code.view.handlers.CodelistListUiHandlers;
 import org.siemac.metamac.srm.web.code.widgets.CodelistSearchSectionStack;
 import org.siemac.metamac.srm.web.code.widgets.NewCodelistWindow;
@@ -103,7 +102,7 @@ public class CodelistListViewImpl extends LifeCycleBaseListViewImpl<CodelistList
 
             @Override
             public void onClick(ClickEvent event) {
-                List<String> urns = CommonUtils.getUrnsFromSelectedCodelists(codelistsList.getListGrid().getSelectedRecords());
+                List<String> urns = getSelectedUrns(codelistsList.getListGrid());
                 if (!urns.isEmpty()) {
                     showExportationWindow(urns);
                 }
@@ -126,7 +125,7 @@ public class CodelistListViewImpl extends LifeCycleBaseListViewImpl<CodelistList
 
             @Override
             public void onClick(ClickEvent event) {
-                getUiHandlers().cancelValidity(CommonUtils.getUrnsFromSelectedCodelists(codelistsList.getListGrid().getSelectedRecords()));
+                getUiHandlers().cancelValidity(getSelectedUrns(codelistsList.getListGrid()));
             }
         });
 
@@ -172,7 +171,7 @@ public class CodelistListViewImpl extends LifeCycleBaseListViewImpl<CodelistList
 
             @Override
             public void onClick(ClickEvent event) {
-                getUiHandlers().deleteCodelists(CommonUtils.getUrnsFromSelectedCodelists(codelistsList.getListGrid().getSelectedRecords()));
+                getUiHandlers().deleteCodelists(getSelectedUrns(codelistsList.getListGrid()));
                 deleteConfirmationWindow.hide();
             }
         });

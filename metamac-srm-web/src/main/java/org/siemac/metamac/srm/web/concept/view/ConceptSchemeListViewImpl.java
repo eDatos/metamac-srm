@@ -3,7 +3,6 @@ package org.siemac.metamac.srm.web.concept.view;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 import static org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.siemac.metamac.srm.core.concept.dto.ConceptSchemeMetamacBasicDto;
@@ -104,7 +103,7 @@ public class ConceptSchemeListViewImpl extends LifeCycleBaseListViewImpl<Concept
 
             @Override
             public void onClick(ClickEvent event) {
-                List<String> urns = getUrnsFromSelectedConceptSchemes();
+                List<String> urns = getSelectedUrns(conceptSchemesList.getListGrid());
                 if (!urns.isEmpty()) {
                     showExportationWindow(urns);
                 }
@@ -127,7 +126,7 @@ public class ConceptSchemeListViewImpl extends LifeCycleBaseListViewImpl<Concept
 
             @Override
             public void onClick(ClickEvent event) {
-                getUiHandlers().cancelValidity(getUrnsFromSelectedConceptSchemes());
+                getUiHandlers().cancelValidity(getSelectedUrns(conceptSchemesList.getListGrid()));
             }
         });
 
@@ -173,7 +172,7 @@ public class ConceptSchemeListViewImpl extends LifeCycleBaseListViewImpl<Concept
 
             @Override
             public void onClick(ClickEvent event) {
-                getUiHandlers().deleteConceptSchemes(getUrnsFromSelectedConceptSchemes());
+                getUiHandlers().deleteConceptSchemes(getSelectedUrns(conceptSchemesList.getListGrid()));
                 deleteConfirmationWindow.hide();
             }
         });
@@ -204,15 +203,6 @@ public class ConceptSchemeListViewImpl extends LifeCycleBaseListViewImpl<Concept
             records[index++] = ConceptsRecordUtils.getConceptSchemeRecord(scheme);
         }
         conceptSchemesList.getListGrid().setData(records);
-    }
-
-    public List<String> getUrnsFromSelectedConceptSchemes() {
-        List<String> urns = new ArrayList<String>();
-        for (ListGridRecord record : conceptSchemesList.getListGrid().getSelectedRecords()) {
-            ConceptSchemeRecord schemeRecord = (ConceptSchemeRecord) record;
-            urns.add(schemeRecord.getUrn());
-        }
-        return urns;
     }
 
     @Override

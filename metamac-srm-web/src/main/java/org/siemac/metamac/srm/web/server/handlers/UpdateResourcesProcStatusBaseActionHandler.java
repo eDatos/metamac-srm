@@ -20,6 +20,7 @@ import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Opera
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 import org.siemac.metamac.srm.web.server.rest.NoticesRestInternalFacade;
 import org.siemac.metamac.srm.web.server.rest.StatisticalOperationsRestInternalFacade;
+import org.siemac.metamac.srm.web.server.utils.UnexpectedExceptionUtils;
 import org.siemac.metamac.srm.web.shared.WebMessageExceptionsConstants;
 import org.siemac.metamac.web.common.server.ServiceContextHolder;
 import org.siemac.metamac.web.common.server.handlers.SecurityActionHandler;
@@ -86,6 +87,8 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
             try {
                 resources.add(executor.retrieveResourceByUrn(serviceContext, urn));
             } catch (MetamacException e) {
+                addFailure(failures, nextProcStatus, urn, e);
+            } catch (RuntimeException e) {
                 addFailure(failures, nextProcStatus, urn, e);
             }
         }
@@ -161,8 +164,9 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
             return;
         }
         try {
-            // forceLatestFinal is always null here: it only has an effect on imported resources of a foreign maintainer, and the detail page asks for it one resource at a time. Those are left
-            // out of the bulk selection precisely because the question cannot be asked fifty times at once.
+            // forceLatestFinal is always null here: it only has an effect on imported resources of a foreign maintainer, and the detail page asks for it one resource at a time. The client leaves
+            // those out of the bulk selection, because the question cannot be asked fifty times at once — but that exclusion is client-side only and not re-checked here. Unlike a temporal version,
+            // the maintainer of a resource is fixed metadata set at creation, so there is no equivalent risk of the listing going stale between the selection and the click.
             ResourceProcStatusTransitionResult<T> transitionResult = context.executor.execute(context.serviceContext, resource, context.nextProcStatus, null, context.operationsByCode);
             accumulators.outcome.getUpdatedUrns().add(urn);
 
@@ -178,6 +182,8 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         } catch (MetamacException e) {
             addFailure(accumulators.failures, context.nextProcStatus, urn, e);
         } catch (MetamacWebException e) {
+            addFailure(accumulators.failures, context.nextProcStatus, urn, e);
+        } catch (RuntimeException e) {
             addFailure(accumulators.failures, context.nextProcStatus, urn, e);
         }
     }
@@ -292,6 +298,17 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         MetamacExceptionItem parent = createParentExceptionItem(nextProcStatus, urn);
         parent.setExceptionItems(toExceptionItems(thrownException));
         failures.getExceptionItems().add(parent);
+    }
+
+    /**
+     * An unchecked exception (a bug, an infrastructure hiccup) must not take the rest of the batch down with it: by the time it reaches here, the transaction of this one resource was already
+     * rolled back by Spring on the way out, exactly like a {@link MetamacException} would have been, so continuing with the next resource is just as safe.
+     */
+    private void addFailure(MetamacException failures, ProcStatusEnum nextProcStatus, String urn, RuntimeException thrownException) {
+        String exceptionCode = WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_IN_BULK;
+        String logMessage = "Unexpected error updating the proc status of resource " + urn;
+        MetamacWebException unexpectedException = UnexpectedExceptionUtils.logAndWrap(logMessage, thrownException, exceptionCode, getTranslatedMessage(exceptionCode, urn));
+        addFailure(failures, nextProcStatus, urn, unexpectedException);
     }
 
     private MetamacExceptionItem createParentExceptionItem(ProcStatusEnum nextProcStatus, String urn) {

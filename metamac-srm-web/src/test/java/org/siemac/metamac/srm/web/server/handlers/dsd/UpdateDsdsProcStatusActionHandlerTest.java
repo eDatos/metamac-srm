@@ -132,6 +132,45 @@ public class UpdateDsdsProcStatusActionHandlerTest {
     }
 
     @Test
+    public void testUnexpectedRuntimeExceptionWhileRetrievingAResourceDoesNotAbortTheBatch() throws Exception {
+        DataStructureDefinitionMetamacDto dsd2 = buildDsd(URN_2);
+        DataStructureDefinitionMetamacDto updatedDsd2 = buildDsd(URN_2);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenThrow(new RuntimeException("Simulated infrastructure failure"));
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_2))).thenReturn(dsd2);
+        Mockito.when(dsdProcStatusTransitionExecutor.execute(Mockito.any(ServiceContext.class), Mockito.eq(dsd2), Mockito.eq(ProcStatusEnum.INTERNALLY_PUBLISHED), Mockito.eq((Boolean) null),
+                Mockito.anyMap())).thenReturn(new ResourceProcStatusTransitionResult<DataStructureDefinitionMetamacDto>(updatedDsd2));
+
+        UpdateDsdsProcStatusResult result = handler.executeSecurityAction(new UpdateDsdsProcStatusAction(Arrays.asList(URN_1, URN_2), ProcStatusEnum.INTERNALLY_PUBLISHED));
+
+        assertEquals(Collections.singletonList(URN_2), result.getUpdatedUrns());
+        // Top level is always the generic per-resource/per-action wrapper identified by URN; the specific reason hangs one level below it.
+        MetamacWebExceptionItem parent = result.getFailuresException().getWebExceptionItems().get(0);
+        assertEquals(WebMessageExceptionsConstants.ERROR_PUBLISH_RESOURCE_INTERNALLY, parent.getCode());
+        assertEquals(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_IN_BULK, parent.getMetamacWebExceptionItems().get(0).getCode());
+    }
+
+    @Test
+    public void testUnexpectedRuntimeExceptionDuringTheTransitionDoesNotAbortTheBatch() throws Exception {
+        DataStructureDefinitionMetamacDto dsd1 = buildDsd(URN_1);
+        DataStructureDefinitionMetamacDto dsd2 = buildDsd(URN_2);
+        DataStructureDefinitionMetamacDto updatedDsd2 = buildDsd(URN_2);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(dsd1);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_2))).thenReturn(dsd2);
+        Mockito.when(dsdProcStatusTransitionExecutor.execute(Mockito.any(ServiceContext.class), Mockito.eq(dsd1), Mockito.eq(ProcStatusEnum.INTERNALLY_PUBLISHED), Mockito.eq((Boolean) null),
+                Mockito.anyMap())).thenThrow(new RuntimeException("Simulated infrastructure failure"));
+        Mockito.when(dsdProcStatusTransitionExecutor.execute(Mockito.any(ServiceContext.class), Mockito.eq(dsd2), Mockito.eq(ProcStatusEnum.INTERNALLY_PUBLISHED), Mockito.eq((Boolean) null),
+                Mockito.anyMap())).thenReturn(new ResourceProcStatusTransitionResult<DataStructureDefinitionMetamacDto>(updatedDsd2));
+
+        UpdateDsdsProcStatusResult result = handler.executeSecurityAction(new UpdateDsdsProcStatusAction(Arrays.asList(URN_1, URN_2), ProcStatusEnum.INTERNALLY_PUBLISHED));
+
+        assertEquals(Collections.singletonList(URN_2), result.getUpdatedUrns());
+        // Top level is always the generic per-resource/per-action wrapper identified by URN; the specific reason hangs one level below it.
+        MetamacWebExceptionItem parent = result.getFailuresException().getWebExceptionItems().get(0);
+        assertEquals(WebMessageExceptionsConstants.ERROR_PUBLISH_RESOURCE_INTERNALLY, parent.getCode());
+        assertEquals(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_IN_BULK, parent.getMetamacWebExceptionItems().get(0).getCode());
+    }
+
+    @Test
     public void testTemporalVersionIsRejectedOnTheServerWithoutCallingTheExecutor() throws Exception {
         DataStructureDefinitionMetamacDto temporalDsd = buildDsd(URN_1);
         temporalDsd.setVersionLogic("01.000_temporal");
@@ -145,7 +184,7 @@ public class UpdateDsdsProcStatusActionHandlerTest {
         assertEquals(WebMessageExceptionsConstants.ERROR_PUBLISH_RESOURCE_INTERNALLY, parent.getCode());
         assertEquals(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_TEMPORAL_VERSION_IN_BULK, parent.getMetamacWebExceptionItems().get(0).getCode());
         Mockito.verify(dsdProcStatusTransitionExecutor, Mockito.never()).execute(Mockito.any(ServiceContext.class), Mockito.eq(temporalDsd), Mockito.any(ProcStatusEnum.class),
-                Mockito.anyBoolean(), Mockito.anyMap());
+                Mockito.eq((Boolean) null), Mockito.anyMap());
     }
 
     @Test

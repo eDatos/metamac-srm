@@ -44,8 +44,8 @@ import com.arte.statistic.sdmx.v2_1.domain.dto.common.RelatedResourceDto;
 import com.arte.statistic.sdmx.v2_1.domain.dto.srm.MaintainableArtefactDto;
 
 /**
- * Pure Mockito unit tests, no Spring context. Focused on D15: who a DSD publication notice reaches (profile + statistical operation), and that the four other resources are deliberately left
- * untargeted. {@link MetamacApisLocator#getNoticesRestInternalFacadeV10()} and {@link RestExceptionUtils} are mocked, so no real HTTP call to the notices API is ever made.
+ * Pure Mockito unit tests, no Spring context, for who a DSD publication notice reaches (profile + statistical operation), and for the four other resources being deliberately left untargeted.
+ * {@link MetamacApisLocator#getNoticesRestInternalFacadeV10()} and {@link RestExceptionUtils} are mocked, so no real HTTP call to the notices API is ever made.
  */
 @RunWith(MockitoJUnitRunner.class)
 public class NoticesRestInternalFacadeImplTest {

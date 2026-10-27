@@ -254,12 +254,16 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
             executor.createPublicationNotification(serviceContext, updatedResources, nextProcStatus);
         } catch (MetamacWebException e) {
             addWarning(warnings, e);
+        } catch (RuntimeException e) {
+            addWarning(warnings, e);
         }
 
         if (!resourcesWithStreamMessageError.isEmpty()) {
             try {
                 noticesRestInternalFacade.createStreamMessageErrorNotificationForResources(serviceContext, resourcesWithStreamMessageError, executor.getResourceType());
             } catch (MetamacWebException e) {
+                addWarning(warnings, e);
+            } catch (RuntimeException e) {
                 addWarning(warnings, e);
             }
         }
@@ -325,6 +329,17 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
      */
     private void addWarning(MetamacException warnings, MetamacWebException thrownException) {
         warnings.getExceptionItems().addAll(toExceptionItems(thrownException));
+    }
+
+    /**
+     * An unexpected error while sending a notification must not take the batch down with it either: the resources were already transitioned, so this is reported as a warning next to the other
+     * notification failures, exactly like {@link #addFailure(MetamacException, ProcStatusEnum, String, RuntimeException)} downgrades one for a resource transition.
+     */
+    private void addWarning(MetamacException warnings, RuntimeException thrownException) {
+        String exceptionCode = WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_SENDING_NOTIFICATION;
+        String logMessage = "Unexpected error sending a bulk operation notification";
+        MetamacWebException unexpectedException = UnexpectedExceptionUtils.logAndWrap(logMessage, thrownException, exceptionCode, getTranslatedMessage(exceptionCode));
+        addWarning(warnings, unexpectedException);
     }
 
     private List<MetamacExceptionItem> toExceptionItems(MetamacWebException webException) {

@@ -24,6 +24,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.runners.MockitoJUnitRunner;
+import org.siemac.metamac.core.common.enume.domain.TypeExternalArtefactsEnum;
 import org.siemac.metamac.core.common.exception.MetamacException;
 import org.siemac.metamac.core.common.exception.MetamacExceptionItem;
 import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Operation;
@@ -40,6 +41,8 @@ import org.siemac.metamac.web.common.shared.exception.MetamacWebException;
 import org.siemac.metamac.web.common.shared.exception.MetamacWebExceptionItem;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+
+import com.arte.statistic.sdmx.v2_1.domain.dto.srm.MaintainableArtefactDto;
 
 /**
  * Pure Mockito unit tests, no Spring context, for the bulk shell in {@link org.siemac.metamac.srm.web.server.handlers.UpdateResourcesProcStatusBaseActionHandler} exercised through its concrete DSD
@@ -168,6 +171,46 @@ public class UpdateDsdsProcStatusActionHandlerTest {
         MetamacWebExceptionItem parent = result.getFailuresException().getWebExceptionItems().get(0);
         assertEquals(WebMessageExceptionsConstants.ERROR_PUBLISH_RESOURCE_INTERNALLY, parent.getCode());
         assertEquals(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_IN_BULK, parent.getMetamacWebExceptionItems().get(0).getCode());
+    }
+
+    @Test
+    public void testUnexpectedRuntimeExceptionWhileSendingThePublicationNotificationDoesNotAbortTheBatch() throws Exception {
+        DataStructureDefinitionMetamacDto dsd1 = buildDsd(URN_1);
+        DataStructureDefinitionMetamacDto updatedDsd1 = buildDsd(URN_1);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(dsd1);
+        Mockito.when(dsdProcStatusTransitionExecutor.execute(Mockito.any(ServiceContext.class), Mockito.eq(dsd1), Mockito.eq(ProcStatusEnum.INTERNALLY_PUBLISHED), Mockito.eq((Boolean) null),
+                Mockito.anyMap())).thenReturn(new ResourceProcStatusTransitionResult<DataStructureDefinitionMetamacDto>(updatedDsd1));
+        Mockito.doThrow(new RuntimeException("Simulated infrastructure failure")).when(dsdProcStatusTransitionExecutor).createPublicationNotification(Mockito.any(ServiceContext.class),
+                Mockito.eq(Collections.singletonList(updatedDsd1)), Mockito.eq(ProcStatusEnum.INTERNALLY_PUBLISHED));
+
+        UpdateDsdsProcStatusResult result = handler.executeSecurityAction(new UpdateDsdsProcStatusAction(Collections.singletonList(URN_1), ProcStatusEnum.INTERNALLY_PUBLISHED));
+
+        // The resource was already transitioned: a notification problem is a warning, not a failure
+        assertEquals(Collections.singletonList(URN_1), result.getUpdatedUrns());
+        assertNull(result.getFailuresException());
+        assertEquals(1, result.getNotificationException().getWebExceptionItems().size());
+        assertEquals(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_SENDING_NOTIFICATION, result.getNotificationException().getWebExceptionItems().get(0).getCode());
+    }
+
+    @Test
+    public void testUnexpectedRuntimeExceptionWhileSendingTheStreamMessageErrorNotificationDoesNotAbortTheBatch() throws Exception {
+        DataStructureDefinitionMetamacDto dsd1 = buildDsd(URN_1);
+        DataStructureDefinitionMetamacDto updatedDsd1 = buildDsd(URN_1);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(dsd1);
+        Mockito.when(dsdProcStatusTransitionExecutor.execute(Mockito.any(ServiceContext.class), Mockito.eq(dsd1), Mockito.eq(ProcStatusEnum.INTERNALLY_PUBLISHED), Mockito.eq((Boolean) null),
+                Mockito.anyMap())).thenReturn(new ResourceProcStatusTransitionResult<DataStructureDefinitionMetamacDto>(updatedDsd1, buildWebException("exception.srm.stream_message.send_error")));
+        Mockito.when(dsdProcStatusTransitionExecutor.getResourceType()).thenReturn(TypeExternalArtefactsEnum.DATASTRUCTURE);
+        Mockito.doThrow(new RuntimeException("Simulated infrastructure failure")).when(noticesRestInternalFacade).createStreamMessageErrorNotificationForResources(
+                Mockito.any(ServiceContext.class), Mockito.eq(Collections.<MaintainableArtefactDto> singletonList(updatedDsd1)), Mockito.eq(TypeExternalArtefactsEnum.DATASTRUCTURE));
+
+        UpdateDsdsProcStatusResult result = handler.executeSecurityAction(new UpdateDsdsProcStatusAction(Collections.singletonList(URN_1), ProcStatusEnum.INTERNALLY_PUBLISHED));
+
+        // Two independent warnings: the Kafka messaging error carried by the transition result, and the failure to notify about it
+        assertEquals(Collections.singletonList(URN_1), result.getUpdatedUrns());
+        assertNull(result.getFailuresException());
+        assertEquals(2, result.getNotificationException().getWebExceptionItems().size());
+        assertEquals("exception.srm.stream_message.send_error", result.getNotificationException().getWebExceptionItems().get(0).getCode());
+        assertEquals(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_SENDING_NOTIFICATION, result.getNotificationException().getWebExceptionItems().get(1).getCode());
     }
 
     @Test

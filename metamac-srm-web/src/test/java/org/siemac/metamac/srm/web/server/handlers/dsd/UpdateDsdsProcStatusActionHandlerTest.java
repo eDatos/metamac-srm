@@ -231,6 +231,23 @@ public class UpdateDsdsProcStatusActionHandlerTest {
     }
 
     @Test
+    public void testUnexpectedNextProcStatusGetsItsOwnExceptionCodeInsteadOfANullOne() throws Exception {
+        DataStructureDefinitionMetamacDto dsd1 = buildDsd(URN_1);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(dsd1);
+        Mockito.when(dsdProcStatusTransitionExecutor.execute(Mockito.any(ServiceContext.class), Mockito.eq(dsd1), Mockito.eq(ProcStatusEnum.DRAFT), Mockito.eq((Boolean) null), Mockito.anyMap()))
+                .thenThrow(buildWebException(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_WRONG_PROC_STATUS_FOR_TRANSITION));
+
+        // DRAFT is not a legal target of any of the five actions; the client never offers it, but nothing stops it from arriving over GWT-RPC
+        UpdateDsdsProcStatusResult result = handler.executeSecurityAction(new UpdateDsdsProcStatusAction(Collections.singletonList(URN_1), ProcStatusEnum.DRAFT));
+
+        assertTrue(result.getUpdatedUrns().isEmpty());
+        // Top level is always the generic per-resource/per-action wrapper identified by URN; the specific reason hangs one level below it.
+        MetamacWebExceptionItem parent = result.getFailuresException().getWebExceptionItems().get(0);
+        assertEquals(WebMessageExceptionsConstants.ERROR_UNEXPECTED_PROC_STATUS_REQUESTED, parent.getCode());
+        assertEquals(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_WRONG_PROC_STATUS_FOR_TRANSITION, parent.getMetamacWebExceptionItems().get(0).getCode());
+    }
+
+    @Test
     public void testUnreadableStatisticalOperationDoesNotStopTheOtherOperationNorExcludeItsResourceFromTheLoop() throws Exception {
         DataStructureDefinitionMetamacDto dsdOperationA = buildDsd(URN_1);
         DataStructureDefinitionMetamacDto dsdOperationB = buildDsd(URN_2);

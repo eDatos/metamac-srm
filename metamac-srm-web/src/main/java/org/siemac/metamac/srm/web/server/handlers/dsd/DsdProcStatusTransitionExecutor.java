@@ -75,17 +75,7 @@ public class DsdProcStatusTransitionExecutor implements ResourceProcStatusTransi
         return TypeExternalArtefactsEnum.DATASTRUCTURE;
     }
 
-    /**
-     * Applies the transition to a single DSD.
-     *
-     * @param serviceContext context of the current request
-     * @param dsdToUpdateStatus DSD to move, as it was read before the transition
-     * @param nextProcStatus target state of the transition
-     * @param forceLatestFinal only meaningful when publishing internally an imported artefact; <code>null</code> leaves the default behaviour
-     * @param operationsByCode statistical operations resolved by code, only read when publishing externally
-     * @throws MetamacException when the core rejects the transition
-     * @throws MetamacWebException when the DSD is not in a state that allows the transition, or its statistical operation is not externally published
-     */
+    // forceLatestFinal only matters when publishing internally an imported artefact (null keeps the default behaviour); throws MetamacException when the core rejects the transition, MetamacWebException when the DSD's state or statistical operation does not allow it
     @Override
     public ResourceProcStatusTransitionResult<DataStructureDefinitionMetamacDto> execute(ServiceContext serviceContext, DataStructureDefinitionMetamacDto dsdToUpdateStatus,
             ProcStatusEnum nextProcStatus, Boolean forceLatestFinal, Map<String, Operation> operationsByCode) throws MetamacException, MetamacWebException {

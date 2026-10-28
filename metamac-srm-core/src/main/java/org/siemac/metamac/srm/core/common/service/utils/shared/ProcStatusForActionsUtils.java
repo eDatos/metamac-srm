@@ -2,16 +2,7 @@ package org.siemac.metamac.srm.core.common.service.utils.shared;
 
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 
-/**
- * Life cycle transition table, shared by the server and the GWT client.
- * <p>
- * For every life cycle action it declares the source states a resource must be in for that action to be legal. The server consumes it to validate the transition and the client consumes it to decide
- * which buttons to show, so that both sides always agree.
- * </p>
- * <p>
- * This class is GWT translatable: it must not depend on Spring, Hibernate or org.apache.commons.lang.
- * </p>
- */
+// This class is GWT translatable: it must not depend on Spring, Hibernate or org.apache.commons.lang.
 public class ProcStatusForActionsUtils {
 
     private static final ProcStatusEnum[] PROC_STATUS_TO_SEND_TO_PRODUCTION_VALIDATION = {ProcStatusEnum.DRAFT, ProcStatusEnum.VALIDATION_REJECTED};
@@ -21,10 +12,6 @@ public class ProcStatusForActionsUtils {
     private static final ProcStatusEnum[] PROC_STATUS_TO_PUBLISH_INTERNALLY            = {ProcStatusEnum.DIFFUSION_VALIDATION};
     private static final ProcStatusEnum[] PROC_STATUS_TO_PUBLISH_EXTERNALLY            = {ProcStatusEnum.INTERNALLY_PUBLISHED};
 
-    // ------------------------------------------------------------------------------------------------------------
-    // PREDICATES — "may a resource in this state perform this action?"
-    // ------------------------------------------------------------------------------------------------------------
-
     public static boolean canSendToProductionValidation(ProcStatusEnum procStatus) {
         return contains(PROC_STATUS_TO_SEND_TO_PRODUCTION_VALIDATION, procStatus);
     }
@@ -33,10 +20,7 @@ public class ProcStatusForActionsUtils {
         return contains(PROC_STATUS_TO_SEND_TO_DIFFUSION_VALIDATION, procStatus);
     }
 
-    /**
-     * Rejecting a validation is a single action reachable from two source states, so the two halves are only of interest from inside: the caller asks whether the rejection is legal and the server
-     * resolves which of the two applies by reading the current state of the resource.
-     */
+    // Kept as two private checks instead of merging the arrays: the server needs to tell apart which of the two source states applies
     public static boolean canRejectValidation(ProcStatusEnum procStatus) {
         return canRejectProductionValidation(procStatus) || canRejectDiffusionValidation(procStatus);
     }
@@ -56,10 +40,6 @@ public class ProcStatusForActionsUtils {
     public static boolean canPublishExternally(ProcStatusEnum procStatus) {
         return contains(PROC_STATUS_TO_PUBLISH_EXTERNALLY, procStatus);
     }
-
-    // ------------------------------------------------------------------------------------------------------------
-    // SOURCE STATES — for the server side checks
-    // ------------------------------------------------------------------------------------------------------------
 
     public static ProcStatusEnum[] getProcStatusToSendToProductionValidation() {
         return copyOf(PROC_STATUS_TO_SEND_TO_PRODUCTION_VALIDATION);
@@ -85,10 +65,7 @@ public class ProcStatusForActionsUtils {
         return copyOf(PROC_STATUS_TO_PUBLISH_EXTERNALLY);
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // ARRAY HELPERS — org.apache.commons.lang.ArrayUtils is not GWT translatable
-    // ------------------------------------------------------------------------------------------------------------
-
+    // org.apache.commons.lang.ArrayUtils is not GWT translatable
     private static boolean contains(ProcStatusEnum[] procStatuses, ProcStatusEnum procStatus) {
         if (procStatus == null) {
             return false;

@@ -14,6 +14,7 @@ public class WebMessageExceptionsConstants {
     public static final String ERROR_REJECT_RESOURCE_VALIDATION                                       = "exception.srm.life_cycle.reject_validation";
     public static final String ERROR_PUBLISH_RESOURCE_INTERNALLY                                      = "exception.srm.life_cycle.publish_internally";
     public static final String ERROR_PUBLISH_RESOURCE_EXTERNALLY                                      = "exception.srm.life_cycle.publish_externally";
+    public static final String ERROR_UNEXPECTED_PROC_STATUS_REQUESTED                                 = "exception.srm.life_cycle.unexpected_proc_status_requested";
 
     public static final String REST_API_STATISTICAL_OPERATIONS_INVOCATION_ERROR_404                   = "exception.access_control.api.statistical_operations.invocation.404";
     public static final String REST_API_STATISTICAL_OPERATIONS_INVOCATION_ERROR_UNKNOWN               = "exception.access_control.api.statistical_operations.invocation.unknown";

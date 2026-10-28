@@ -34,20 +34,7 @@ import com.arte.statistic.sdmx.v2_1.domain.dto.srm.MaintainableArtefactDto;
 import com.gwtplatform.dispatch.shared.Action;
 import com.gwtplatform.dispatch.shared.Result;
 
-/**
- * Bulk life cycle transition over a set of resources, written once for every kind of resource.
- * <p>
- * Subclasses only provide the executor and build their own result; the loop, the pre-fetch of statistical operations, the grouped notifications and the error tree live here.
- * </p>
- * <p>
- * <b>Best effort</b>: the loop never stops at the first failure. Each iteration of the service facade opens its own transaction — the GWTP handler is not transactional — so partial success is
- * committed. Wrapping this handler in a transaction would mark everything rollback-only on the first failure and throw the successes away.
- * </p>
- *
- * @param <A> action type
- * @param <R> result type
- * @param <T> concrete type of the resource
- */
+// Best effort, not transactional: each resource's service facade call commits on its own, so wrapping this handler in a transaction would throw away every success on the first failure
 public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Action<R>, R extends Result, T extends MaintainableArtefactDto> extends SecurityActionHandler<A, R> {
 
     @Autowired
@@ -65,9 +52,6 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
 
     protected abstract ResourceProcStatusTransitionExecutor<T> getExecutor();
 
-    /**
-     * Runs the transition over every URN and reports what happened with each one.
-     */
     protected BulkOperationOutcome executeTransitions(List<String> urns, ProcStatusEnum nextProcStatus) {
 
         ServiceContext serviceContext = ServiceContextHolder.getCurrentServiceContext();
@@ -113,10 +97,6 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         return outcome;
     }
 
-    /**
-     * What {@link #applyTransition} needs from the batch and does not change across resources: the request context, the executor for this kind of resource, the transition being applied and the
-     * statistical operations already resolved for it.
-     */
     private final class TransitionContext {
 
         private final ServiceContext                          serviceContext;
@@ -132,9 +112,6 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         }
     }
 
-    /**
-     * What {@link #applyTransition} fills in as the loop goes: the URNs to report back to the caller and the two trees of the final report.
-     */
     private final class TransitionAccumulators {
 
         private final BulkOperationOutcome          outcome;
@@ -153,9 +130,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         }
     }
 
-    /**
-     * Runs the transition over a single resource and records the outcome in the shared accumulators. Never throws: every exception becomes an entry in {@code failures} instead.
-     */
+    // Never throws: every exception becomes an entry in accumulators.failures instead
     private void applyTransition(TransitionContext context, T resource, TransitionAccumulators accumulators) {
 
         String urn = resource.getUrn();
@@ -164,9 +139,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
             return;
         }
         try {
-            // forceLatestFinal is always null here: it only has an effect on imported resources of a foreign maintainer, and the detail page asks for it one resource at a time. The client leaves
-            // those out of the bulk selection, because the question cannot be asked fifty times at once — but that exclusion is client-side only and not re-checked here. Unlike a temporal version,
-            // the maintainer of a resource is fixed metadata set at creation, so there is no equivalent risk of the listing going stale between the selection and the click.
+            // forceLatestFinal is always null: it only matters for imported resources of a foreign maintainer, which the client already excludes from the bulk selection client-side only (unlike the temporal version check, the maintainer is fixed at creation so it cannot go stale between selection and click)
             ResourceProcStatusTransitionResult<T> transitionResult = context.executor.execute(context.serviceContext, resource, context.nextProcStatus, null, context.operationsByCode);
             accumulators.outcome.getUpdatedUrns().add(urn);
 
@@ -188,14 +161,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         }
     }
 
-    /**
-     * A temporal version is refused here even though the detail page allows it. Publishing one internally merges the resource into the version it replaces, changes its urn and, when that version
-     * was externally published, chains an external publication that nobody asked for. That is a decision to be taken resource by resource, not in a batch of fifty.
-     * <p>
-     * The client already leaves them out of the selection, but that is a matter of usability: the listing on screen may be stale, and this is the only place where the check is made against the
-     * resource as it is right now.
-     * </p>
-     */
+    // Refused here even though the detail page allows it: publishing one internally merges it into the version it replaces and may chain an unasked-for external publication, a decision to take one resource at a time, not in a batch of fifty
     private boolean isTemporalVersion(T resource) {
         return StringUtils.isNotBlank(resource.getVersionLogic()) && VersionUtil.isTemporalVersion(resource.getVersionLogic());
     }
@@ -205,9 +171,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         return new MetamacWebException(exceptionCode, getTranslatedMessage(exceptionCode, urn));
     }
 
-    /**
-     * Resolves every distinct statistical operation before the loop, so that publishing 50 resources of 3 operations costs 3 REST calls instead of 50. Only needed to publish externally.
-     */
+    // Resolves every distinct statistical operation before the loop, so publishing 50 resources of 3 operations costs 3 REST calls instead of 50; only needed to publish externally
     private Map<String, Operation> retrieveOperationsByCode(ServiceContext serviceContext, ResourceProcStatusTransitionExecutor<T> executor, List<T> resources, ProcStatusEnum nextProcStatus,
             MetamacException failures) {
 
@@ -228,21 +192,14 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
             try {
                 operationsByCode.put(operationCode, statisticalOperationsRestInternalFacade.retrieveOperation(serviceContext, operationCode));
             } catch (MetamacWebException e) {
-                // One operation that cannot be read must not bring the whole batch down: only the resources of this one are left without it, and they fail on their own. The cause is reported
-                // here once because the error each of them gets says that the operation is not externally published, which misleads when the real problem is that it could not be read.
+                // One operation that cannot be read must not bring the batch down; reported once here because the error each affected resource gets ("not externally published") misleads when the real problem is that it could not be read
                 addWarning(failures, e);
             }
         }
         return operationsByCode;
     }
 
-    /**
-     * Notices of the whole batch, never one per resource.
-     * <p>
-     * How far the publication notice reaches is decided by the executor, because it depends on the kind of resource. The messaging error notice does not: it is the same for everyone, so it stays
-     * here, and it goes out as a single notice carrying every resource that failed to be published to the stream.
-     * </p>
-     */
+    // Notices of the whole batch, never one per resource: the publication notice reach is resource-specific and decided by the executor, the messaging error notice is the same for everyone and stays here
     private void notify(ServiceContext serviceContext, ResourceProcStatusTransitionExecutor<T> executor, ProcStatusEnum nextProcStatus, List<T> updatedResources,
             List<MaintainableArtefactDto> resourcesWithStreamMessageError, MetamacException warnings) {
 
@@ -269,17 +226,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         }
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // ERROR TREE
-    // ------------------------------------------------------------------------------------------------------------
-
-    /**
-     * Hangs the causes of a failed resource below a parent item that identifies it by its URN.
-     * <p>
-     * Without this, the errors about mandatory metadata — which carry the metadata name but no URN — are indistinguishable from one another: several identical lines saying "metadata X is required"
-     * with no clue about which resource each one belongs to.
-     * </p>
-     */
+    // Hangs the causes of a failed resource below a parent item identified by its URN; without this, errors about mandatory metadata (which carry the metadata name but no URN) are indistinguishable from one another
     private void addFailure(MetamacException failures, ProcStatusEnum nextProcStatus, String urn, MetamacException thrownException) {
         MetamacExceptionItem parent = createParentExceptionItem(nextProcStatus, urn);
 
@@ -304,10 +251,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         failures.getExceptionItems().add(parent);
     }
 
-    /**
-     * An unchecked exception (a bug, an infrastructure hiccup) must not take the rest of the batch down with it: by the time it reaches here, the transaction of this one resource was already
-     * rolled back by Spring on the way out, exactly like a {@link MetamacException} would have been, so continuing with the next resource is just as safe.
-     */
+    // An unchecked exception must not take the rest of the batch down: Spring already rolled back this resource's own transaction on the way out, exactly like a MetamacException would have, so continuing is just as safe
     private void addFailure(MetamacException failures, ProcStatusEnum nextProcStatus, String urn, RuntimeException thrownException) {
         String exceptionCode = WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_IN_BULK;
         String logMessage = "Unexpected error updating the proc status of resource " + urn;
@@ -319,22 +263,17 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         String exceptionCode = getExceptionCode(nextProcStatus);
         MetamacExceptionItem parent = new MetamacExceptionItem();
         parent.setCode(exceptionCode);
-        parent.setMessage(getTranslatedMessage(exceptionCode, urn));
-        parent.setMessageParameters(new Serializable[]{urn});
+        parent.setMessage(getTranslatedMessage(exceptionCode, urn, nextProcStatus));
+        parent.setMessageParameters(new Serializable[]{urn, nextProcStatus});
         return parent;
     }
 
-    /**
-     * Warnings are not grouped by resource: they are reported as they come, at the same level of the tree, and told apart from the failures by their own wording.
-     */
+    // Warnings are not grouped by resource: reported as they come, at the same level of the tree, told apart from the failures only by their own wording
     private void addWarning(MetamacException warnings, MetamacWebException thrownException) {
         warnings.getExceptionItems().addAll(toExceptionItems(thrownException));
     }
 
-    /**
-     * An unexpected error while sending a notification must not take the batch down with it either: the resources were already transitioned, so this is reported as a warning next to the other
-     * notification failures, exactly like {@link #addFailure(MetamacException, ProcStatusEnum, String, RuntimeException)} downgrades one for a resource transition.
-     */
+    // An unexpected error sending a notification must not take the batch down either: the resources were already transitioned, so it is reported as a warning, same as addFailure(..., RuntimeException) does for a resource transition
     private void addWarning(MetamacException warnings, RuntimeException thrownException) {
         String exceptionCode = WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_SENDING_NOTIFICATION;
         String logMessage = "Unexpected error sending a bulk operation notification";
@@ -374,7 +313,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         } else if (ProcStatusEnum.EXTERNALLY_PUBLISHED.equals(nextProcStatus)) {
             return WebMessageExceptionsConstants.ERROR_PUBLISH_RESOURCE_EXTERNALLY;
         }
-        return null;
+        return WebMessageExceptionsConstants.ERROR_UNEXPECTED_PROC_STATUS_REQUESTED;
     }
 
     private String getTranslatedMessage(String exceptionCode, Serializable... parameters) {

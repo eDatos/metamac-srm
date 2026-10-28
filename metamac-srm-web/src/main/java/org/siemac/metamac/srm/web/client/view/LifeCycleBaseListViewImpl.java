@@ -13,54 +13,30 @@ import com.smartgwt.client.widgets.grid.events.SelectionChangedHandler;
 import com.smartgwt.client.widgets.grid.events.SelectionEvent;
 import com.smartgwt.client.widgets.toolbar.ToolStripButton;
 
-/**
- * Toolbar behaviour shared by the listings of the five life cycle resources: which buttons depend on the selection, when they are shown and how the selected URNs are collected.
- * <p>
- * It covers the toolbar only, not the layout: every view keeps its own search section and its own grid.
- * </p>
- * <p>
- * The rule for every selection-dependent button is the same: it is shown only when <b>every</b> selected record allows the action. Note that is not the same as requiring every record to be in the
- * same state — sending to production validation is legal both from DRAFT and from VALIDATION_REJECTED.
- * </p>
- *
- * @param <C> UiHandlers of the view
- */
+// A button is shown only when every selected record allows the action individually, not when every record is in the same state
+// (e.g. sending to production validation is legal both from DRAFT and from VALIDATION_REJECTED)
 public abstract class LifeCycleBaseListViewImpl<C extends UiHandlers> extends ViewWithUiHandlers<C> {
 
     private final List<ToolStripButton> selectionDependentButtons = new ArrayList<ToolStripButton>();
 
-    /**
-     * Condition a record must satisfy. Replaces the lambda this code cannot use.
-     */
+    // Replaces the lambda this code cannot use (Java 7)
     public interface RecordPredicate {
 
         boolean matches(ListGridRecord record);
     }
 
-    /**
-     * Declares a button as selection dependent and hides it, which is the state every one of them starts in.
-     */
     protected void registerSelectionDependentButton(ToolStripButton button) {
         button.setVisible(false);
         selectionDependentButtons.add(button);
     }
 
-    /**
-     * Hides every selection-dependent button.
-     * <p>
-     * Must be called from the methods that repopulate the grid as well, not only when the selection is cleared by the user: {@code setData()} destroys the selection without firing a selection
-     * changed event, so the buttons would stay visible while nothing is selected any more.
-     * </p>
-     */
+    // Must run from the methods that repopulate the grid too: setData() destroys the selection without firing a selection changed event, so the buttons would stay visible with nothing selected
     protected void hideSelectionDependentButtons() {
         for (ToolStripButton button : selectionDependentButtons) {
             button.hide();
         }
     }
 
-    /**
-     * Handler that keeps the toolbar in sync with the selection, so that no view has to write it again.
-     */
     protected SelectionChangedHandler createSelectionChangedHandler(final ListGrid listGrid) {
         return new SelectionChangedHandler() {
 
@@ -76,11 +52,7 @@ public abstract class LifeCycleBaseListViewImpl<C extends UiHandlers> extends Vi
         };
     }
 
-    /**
-     * Decides which selection-dependent buttons to show for the current selection, normally through {@link #showButtonIfAllRecordsMatch}.
-     *
-     * @param records selected records, never empty
-     */
+    // records is never empty; implementations normally delegate to showButtonIfAllRecordsMatch
     protected abstract void updateSelectionDependentButtonsVisibility(ListGridRecord[] records);
 
     protected void showButtonIfAllRecordsMatch(ToolStripButton button, ListGridRecord[] records, RecordPredicate predicate) {

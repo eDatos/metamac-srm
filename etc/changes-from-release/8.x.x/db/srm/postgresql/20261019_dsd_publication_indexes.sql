@@ -11,16 +11,10 @@
 --
 --   TB_STRVERSION_COMPONENTLIST  PK (COMPONENT_LIST_FK, STRUCTURE_VERSION_FK) -> se busca por la 2a
 --   TB_COMPONENTLIST_COMPONENT   PK (COMPONENT_FK, COMPONENT_LIST_FK)         -> se busca por la 2a
---
--- Las mismas dos uniones aparecen en la comprobación de recursos relacionados de la publicación
--- interna, que busca qué DSD usan un recurso dado. Esa consulta, además, filtra por el URN del
--- artefacto.
 -- --------------------------------------------------------------------------------------------------
 
 CREATE INDEX pk_tb_strversion_componentlist_structure_version_fk ON tb_strversion_componentlist USING btree (structure_version_fk);
 
 CREATE INDEX pk_tb_componentlist_component_component_list_fk ON tb_componentlist_component USING btree (component_list_fk);
-
-CREATE INDEX pk_tb_annotable_artefacts_urn ON tb_annotable_artefacts USING btree (urn);
 
 commit;

@@ -59,8 +59,4 @@ CREATE INDEX pk_tb_resource_elements_comment_fk ON tb_resource_elements USING bt
 CREATE INDEX pk_tb_strversion_componentlist_structure_version_fk ON tb_strversion_componentlist USING btree (structure_version_fk);
 CREATE INDEX pk_tb_componentlist_component_component_list_fk ON tb_componentlist_component USING btree (component_list_fk);
 
--- Búsqueda de artefactos por URN. El índice de trigramas que existe sobre esta columna está pensado
--- para búsquedas por fragmento; para la igualdad hace falta un btree.
-CREATE INDEX pk_tb_annotable_artefacts_urn ON tb_annotable_artefacts USING btree (urn);
-
 commit;

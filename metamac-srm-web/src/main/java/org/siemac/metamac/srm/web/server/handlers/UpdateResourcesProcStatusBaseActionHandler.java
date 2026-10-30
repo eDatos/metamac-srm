@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -18,6 +19,7 @@ import org.siemac.metamac.core.common.util.ServiceContextUtils;
 import org.siemac.metamac.core.common.util.shared.VersionUtil;
 import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Operation;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
+import org.siemac.metamac.srm.core.facade.serviceapi.SrmCoreServiceFacade;
 import org.siemac.metamac.srm.web.server.rest.NoticesRestInternalFacade;
 import org.siemac.metamac.srm.web.server.rest.StatisticalOperationsRestInternalFacade;
 import org.siemac.metamac.srm.web.server.utils.UnexpectedExceptionUtils;
@@ -45,6 +47,9 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
 
     @Autowired
     private StatisticalOperationsRestInternalFacade statisticalOperationsRestInternalFacade;
+
+    @Autowired
+    private SrmCoreServiceFacade                    srmCoreServiceFacade;
 
     public UpdateResourcesProcStatusBaseActionHandler(Class<A> actionType) {
         super(actionType);
@@ -78,12 +83,13 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         }
 
         Map<String, Operation> operationsByCode = retrieveOperationsByCode(serviceContext, executor, resources, nextProcStatus, failures);
+        String defaultMaintainerUrn = retrieveDefaultMaintainerUrnIfPublishingInternally(serviceContext, resources, nextProcStatus, failures);
 
         // Pass 2: apply the transition, never stopping at the first failure
         List<T> updatedResources = new ArrayList<T>();
         List<MaintainableArtefactDto> resourcesWithStreamMessageError = new ArrayList<MaintainableArtefactDto>();
 
-        TransitionContext context = new TransitionContext(serviceContext, executor, nextProcStatus, operationsByCode);
+        TransitionContext context = new TransitionContext(serviceContext, executor, nextProcStatus, operationsByCode, defaultMaintainerUrn);
         TransitionAccumulators accumulators = new TransitionAccumulators(outcome, failures, warnings, updatedResources, resourcesWithStreamMessageError);
 
         for (T resource : resources) {
@@ -103,12 +109,15 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         private final ResourceProcStatusTransitionExecutor<T> executor;
         private final ProcStatusEnum                          nextProcStatus;
         private final Map<String, Operation>                  operationsByCode;
+        private final String                                  defaultMaintainerUrn;
 
-        private TransitionContext(ServiceContext serviceContext, ResourceProcStatusTransitionExecutor<T> executor, ProcStatusEnum nextProcStatus, Map<String, Operation> operationsByCode) {
+        private TransitionContext(ServiceContext serviceContext, ResourceProcStatusTransitionExecutor<T> executor, ProcStatusEnum nextProcStatus, Map<String, Operation> operationsByCode,
+                String defaultMaintainerUrn) {
             this.serviceContext = serviceContext;
             this.executor = executor;
             this.nextProcStatus = nextProcStatus;
             this.operationsByCode = operationsByCode;
+            this.defaultMaintainerUrn = defaultMaintainerUrn;
         }
     }
 
@@ -138,8 +147,12 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
             addFailure(accumulators.failures, context.nextProcStatus, urn, buildTemporalVersionException(urn));
             return;
         }
+        if (isNonDefaultMaintainerPublishingInternally(context, resource)) {
+            addFailure(accumulators.failures, context.nextProcStatus, urn, buildNonDefaultMaintainerException(urn));
+            return;
+        }
         try {
-            // forceLatestFinal is always null: it only matters for imported resources of a foreign maintainer, which the client already excludes from the bulk selection client-side only (unlike the temporal version check, the maintainer is fixed at creation so it cannot go stale between selection and click)
+            // forceLatestFinal is always null: the per-resource decision the detail page asks for an imported artefact (replace the current latest final version or not) has no slot in a bulk request, which is why a foreign-maintainer resource is refused above instead of silently answered "no"
             ResourceProcStatusTransitionResult<T> transitionResult = context.executor.execute(context.serviceContext, resource, context.nextProcStatus, null, context.operationsByCode);
             accumulators.outcome.getUpdatedUrns().add(urn);
 
@@ -171,7 +184,46 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         return new MetamacWebException(exceptionCode, getTranslatedMessage(exceptionCode, urn));
     }
 
-    // Resolves every distinct statistical operation before the loop, so publishing 50 resources of 3 operations costs 3 REST calls instead of 50; only needed to publish externally
+    // Only internal publication reads the maintainer: it is the only transition that takes a forceLatestFinal decision (see applyTransition). defaultMaintainerUrn is null when it could not be resolved, in which case nothing is excluded for this reason
+    private boolean isNonDefaultMaintainerPublishingInternally(TransitionContext context, T resource) {
+        return context.defaultMaintainerUrn != null && ProcStatusEnum.INTERNALLY_PUBLISHED.equals(context.nextProcStatus) && !isDefaultMaintainer(resource, context.defaultMaintainerUrn);
+    }
+
+    // No maintainer is treated the same as a foreign one, matching DsdListViewImpl.getExclusionReason on the client
+    private boolean isDefaultMaintainer(T resource, String defaultMaintainerUrn) {
+        return resource.getMaintainer() != null && defaultMaintainerUrn.equals(resource.getMaintainer().getUrn());
+    }
+
+    private MetamacWebException buildNonDefaultMaintainerException(String urn) {
+        String exceptionCode = WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_NON_DEFAULT_MAINTAINER_IN_BULK;
+        return new MetamacWebException(exceptionCode, getTranslatedMessage(exceptionCode, urn));
+    }
+
+    // Resolved once per batch, and only when it is needed. A failure to read it must not leave every resource unchecked against it: forceLatestFinal is applied blindly to a foreign-maintainer resource otherwise, so a batch that cannot be verified is excluded wholesale instead of silently let through
+    private String retrieveDefaultMaintainerUrnIfPublishingInternally(ServiceContext serviceContext, List<T> resources, ProcStatusEnum nextProcStatus, MetamacException failures) {
+        if (resources.isEmpty() || !ProcStatusEnum.INTERNALLY_PUBLISHED.equals(nextProcStatus)) {
+            return null;
+        }
+        try {
+            return srmCoreServiceFacade.retrieveMaintainerDefault(serviceContext).getUrn();
+        } catch (MetamacException e) {
+            excludeAllResourcesWithUnreadableDefaultMaintainer(resources, nextProcStatus, WebExceptionUtils.createMetamacWebException(e), failures);
+            return null;
+        }
+    }
+
+    // None of them can be told apart from a foreign-maintainer resource without a default maintainer to compare against, so every resource gets its own failure, with the real cause, and is taken out of the list pass 2 iterates so it never reaches the executor
+    private void excludeAllResourcesWithUnreadableDefaultMaintainer(List<T> resources, ProcStatusEnum nextProcStatus, MetamacWebException cause, MetamacException failures) {
+        Iterator<T> iterator = resources.iterator();
+        while (iterator.hasNext()) {
+            T resource = iterator.next();
+            addFailure(failures, nextProcStatus, resource.getUrn(), cause);
+            iterator.remove();
+        }
+    }
+
+    // Resolves every distinct statistical operation before the loop, so publishing 50 resources of 3 operations costs 3 REST calls instead of 50; only needed to publish externally.
+    // Side effect: a resource whose operation could not be read is removed from `resources`, the same list pass 2 iterates, and given its own failure instead of silently reaching the executor and failing there with the misleading "not externally published" error
     private Map<String, Operation> retrieveOperationsByCode(ServiceContext serviceContext, ResourceProcStatusTransitionExecutor<T> executor, List<T> resources, ProcStatusEnum nextProcStatus,
             MetamacException failures) {
 
@@ -192,11 +244,23 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
             try {
                 operationsByCode.put(operationCode, statisticalOperationsRestInternalFacade.retrieveOperation(serviceContext, operationCode));
             } catch (MetamacWebException e) {
-                // One operation that cannot be read must not bring the batch down; reported once here because the error each affected resource gets ("not externally published") misleads when the real problem is that it could not be read
-                addWarning(failures, e);
+                excludeResourcesWithUnreadableOperation(resources, executor, operationCode, nextProcStatus, e, failures);
             }
         }
         return operationsByCode;
+    }
+
+    // Every resource of an operation that could not be read gets its own failure, with the real cause, and is taken out of the list pass 2 iterates so it never reaches the executor
+    private void excludeResourcesWithUnreadableOperation(List<T> resources, ResourceProcStatusTransitionExecutor<T> executor, String operationCode, ProcStatusEnum nextProcStatus,
+            MetamacWebException cause, MetamacException failures) {
+        Iterator<T> iterator = resources.iterator();
+        while (iterator.hasNext()) {
+            T resource = iterator.next();
+            if (operationCode.equals(executor.getStatisticalOperationCode(resource))) {
+                addFailure(failures, nextProcStatus, resource.getUrn(), cause);
+                iterator.remove();
+            }
+        }
     }
 
     // Notices of the whole batch, never one per resource: the publication notice reach is resource-specific and decided by the executor, the messaging error notice is the same for everyone and stays here

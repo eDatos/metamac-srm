@@ -5,6 +5,7 @@ public class WebMessageExceptionsConstants {
     public static final String MAINTAINABLE_ARTEFACT_ERROR_RELATED_OPERATION_NOT_EXTERNALLY_PUBLISHED = "exception.srm.maintainable_artefact.related_operation_not_externally_published";
     public static final String MAINTAINABLE_ARTEFACT_ERROR_WRONG_PROC_STATUS_FOR_TRANSITION           = "exception.srm.maintainable_artefact.wrong_proc_status_for_transition";
     public static final String MAINTAINABLE_ARTEFACT_ERROR_TEMPORAL_VERSION_IN_BULK                   = "exception.srm.maintainable_artefact.temporal_version_in_bulk";
+    public static final String MAINTAINABLE_ARTEFACT_ERROR_NON_DEFAULT_MAINTAINER_IN_BULK             = "exception.srm.maintainable_artefact.non_default_maintainer_in_bulk";
     public static final String MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_IN_BULK                   = "exception.srm.maintainable_artefact.unexpected_error_in_bulk";
     public static final String MAINTAINABLE_ARTEFACT_ERROR_UNEXPECTED_ERROR_SENDING_NOTIFICATION      = "exception.srm.maintainable_artefact.unexpected_error_sending_notification";
 

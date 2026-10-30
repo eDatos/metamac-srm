@@ -30,6 +30,8 @@ import org.siemac.metamac.core.common.exception.MetamacExceptionItem;
 import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Operation;
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacDto;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
+import org.siemac.metamac.srm.core.facade.serviceapi.SrmCoreServiceFacade;
+import org.siemac.metamac.srm.core.organisation.dto.OrganisationMetamacDto;
 import org.siemac.metamac.srm.web.server.handlers.ResourceProcStatusTransitionResult;
 import org.siemac.metamac.srm.web.server.rest.NoticesRestInternalFacade;
 import org.siemac.metamac.srm.web.server.rest.StatisticalOperationsRestInternalFacade;
@@ -42,11 +44,12 @@ import org.siemac.metamac.web.common.shared.exception.MetamacWebExceptionItem;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import com.arte.statistic.sdmx.v2_1.domain.dto.common.RelatedResourceDto;
 import com.arte.statistic.sdmx.v2_1.domain.dto.srm.MaintainableArtefactDto;
 
 /**
  * Pure Mockito unit tests, no Spring context, for the bulk shell in {@link org.siemac.metamac.srm.web.server.handlers.UpdateResourcesProcStatusBaseActionHandler} exercised through its concrete DSD
- * subclass. {@code @InjectMocks} walks the superclass chain in Mockito 1.9.0, so the three {@code @Autowired} fields declared on the abstract base are injected the same way as the one declared on
+ * subclass. {@code @InjectMocks} walks the superclass chain in Mockito 1.9.0, so the four {@code @Autowired} fields declared on the abstract base are injected the same way as the one declared on
  * the concrete class.
  * <p>
  * Like {@link UpdateDsdProcStatusActionHandlderTest}, this reads the {@link ServiceContext} from the static {@code ServiceContextHolder}, so {@code @Before}/{@code @After} seed and clear Spring's
@@ -63,6 +66,9 @@ public class UpdateDsdsProcStatusActionHandlerTest {
     private static final String URN_1 = "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=TEST:DSD_1(01.000)";
     private static final String URN_2 = "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=TEST:DSD_2(01.000)";
 
+    private static final String DEFAULT_MAINTAINER_URN = "urn:sdmx:org.sdmx.infomodel.base.Agency=TEST:DEFAULT_MAINTAINER";
+    private static final String FOREIGN_MAINTAINER_URN = "urn:sdmx:org.sdmx.infomodel.base.Agency=TEST:FOREIGN_MAINTAINER";
+
     @Mock
     private WebTranslateExceptions                  webTranslateExceptions;
 
@@ -71,6 +77,9 @@ public class UpdateDsdsProcStatusActionHandlerTest {
 
     @Mock
     private StatisticalOperationsRestInternalFacade statisticalOperationsRestInternalFacade;
+
+    @Mock
+    private SrmCoreServiceFacade                    srmCoreServiceFacade;
 
     @Mock
     private DsdProcStatusTransitionExecutor         dsdProcStatusTransitionExecutor;
@@ -115,6 +124,7 @@ public class UpdateDsdsProcStatusActionHandlerTest {
 
     @Test
     public void testPartialSuccessKeepsFailuresAndNotificationWarningsAsSeparateTrees() throws Exception {
+        stubDefaultMaintainer();
         DataStructureDefinitionMetamacDto dsd1 = buildDsd(URN_1);
         DataStructureDefinitionMetamacDto updatedDsd1 = buildDsd(URN_1);
         Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(dsd1);
@@ -136,6 +146,7 @@ public class UpdateDsdsProcStatusActionHandlerTest {
 
     @Test
     public void testUnexpectedRuntimeExceptionWhileRetrievingAResourceDoesNotAbortTheBatch() throws Exception {
+        stubDefaultMaintainer();
         DataStructureDefinitionMetamacDto dsd2 = buildDsd(URN_2);
         DataStructureDefinitionMetamacDto updatedDsd2 = buildDsd(URN_2);
         Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenThrow(new RuntimeException("Simulated infrastructure failure"));
@@ -154,6 +165,7 @@ public class UpdateDsdsProcStatusActionHandlerTest {
 
     @Test
     public void testUnexpectedRuntimeExceptionDuringTheTransitionDoesNotAbortTheBatch() throws Exception {
+        stubDefaultMaintainer();
         DataStructureDefinitionMetamacDto dsd1 = buildDsd(URN_1);
         DataStructureDefinitionMetamacDto dsd2 = buildDsd(URN_2);
         DataStructureDefinitionMetamacDto updatedDsd2 = buildDsd(URN_2);
@@ -175,6 +187,7 @@ public class UpdateDsdsProcStatusActionHandlerTest {
 
     @Test
     public void testUnexpectedRuntimeExceptionWhileSendingThePublicationNotificationDoesNotAbortTheBatch() throws Exception {
+        stubDefaultMaintainer();
         DataStructureDefinitionMetamacDto dsd1 = buildDsd(URN_1);
         DataStructureDefinitionMetamacDto updatedDsd1 = buildDsd(URN_1);
         Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(dsd1);
@@ -194,6 +207,7 @@ public class UpdateDsdsProcStatusActionHandlerTest {
 
     @Test
     public void testUnexpectedRuntimeExceptionWhileSendingTheStreamMessageErrorNotificationDoesNotAbortTheBatch() throws Exception {
+        stubDefaultMaintainer();
         DataStructureDefinitionMetamacDto dsd1 = buildDsd(URN_1);
         DataStructureDefinitionMetamacDto updatedDsd1 = buildDsd(URN_1);
         Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(dsd1);
@@ -215,6 +229,7 @@ public class UpdateDsdsProcStatusActionHandlerTest {
 
     @Test
     public void testTemporalVersionIsRejectedOnTheServerWithoutCallingTheExecutor() throws Exception {
+        stubDefaultMaintainer();
         DataStructureDefinitionMetamacDto temporalDsd = buildDsd(URN_1);
         temporalDsd.setVersionLogic("01.000_temporal");
         Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(temporalDsd);
@@ -228,6 +243,60 @@ public class UpdateDsdsProcStatusActionHandlerTest {
         assertEquals(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_TEMPORAL_VERSION_IN_BULK, parent.getMetamacWebExceptionItems().get(0).getCode());
         Mockito.verify(dsdProcStatusTransitionExecutor, Mockito.never()).execute(Mockito.any(ServiceContext.class), Mockito.eq(temporalDsd), Mockito.any(ProcStatusEnum.class),
                 Mockito.eq((Boolean) null), Mockito.anyMap());
+    }
+
+    @Test
+    public void testNonDefaultMaintainerIsRejectedOnTheServerWhenPublishingInternallyWithoutCallingTheExecutor() throws Exception {
+        stubDefaultMaintainer();
+        DataStructureDefinitionMetamacDto foreignDsd = buildDsd(URN_1, FOREIGN_MAINTAINER_URN);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(foreignDsd);
+
+        UpdateDsdsProcStatusResult result = handler.executeSecurityAction(new UpdateDsdsProcStatusAction(Collections.singletonList(URN_1), ProcStatusEnum.INTERNALLY_PUBLISHED));
+
+        assertTrue(result.getUpdatedUrns().isEmpty());
+        // Top level is always the generic per-resource/per-action wrapper identified by URN; the specific reason hangs one level below it.
+        MetamacWebExceptionItem parent = result.getFailuresException().getWebExceptionItems().get(0);
+        assertEquals(WebMessageExceptionsConstants.ERROR_PUBLISH_RESOURCE_INTERNALLY, parent.getCode());
+        assertEquals(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_NON_DEFAULT_MAINTAINER_IN_BULK, parent.getMetamacWebExceptionItems().get(0).getCode());
+        Mockito.verify(dsdProcStatusTransitionExecutor, Mockito.never()).execute(Mockito.any(ServiceContext.class), Mockito.eq(foreignDsd), Mockito.any(ProcStatusEnum.class),
+                Mockito.eq((Boolean) null), Mockito.anyMap());
+    }
+
+    @Test
+    public void testNonDefaultMaintainerIsOnlyExcludedWhenPublishingInternally() throws Exception {
+        DataStructureDefinitionMetamacDto foreignDsd = buildDsd(URN_1, FOREIGN_MAINTAINER_URN);
+        DataStructureDefinitionMetamacDto updatedForeignDsd = buildDsd(URN_1, FOREIGN_MAINTAINER_URN);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(foreignDsd);
+        Mockito.when(dsdProcStatusTransitionExecutor.execute(Mockito.any(ServiceContext.class), Mockito.eq(foreignDsd), Mockito.eq(ProcStatusEnum.PRODUCTION_VALIDATION), Mockito.eq((Boolean) null),
+                Mockito.anyMap())).thenReturn(new ResourceProcStatusTransitionResult<DataStructureDefinitionMetamacDto>(updatedForeignDsd));
+
+        UpdateDsdsProcStatusResult result = handler.executeSecurityAction(new UpdateDsdsProcStatusAction(Collections.singletonList(URN_1), ProcStatusEnum.PRODUCTION_VALIDATION));
+
+        assertEquals(Collections.singletonList(URN_1), result.getUpdatedUrns());
+        assertNull(result.getFailuresException());
+        // forceLatestFinal only matters for internal publication, so the default maintainer is not even looked up for the other transitions
+        Mockito.verifyZeroInteractions(srmCoreServiceFacade);
+    }
+
+    @Test
+    public void testUnreadableDefaultMaintainerExcludesEveryResourceFromInternalPublicationInsteadOfApplyingForceLatestFinalBlindly() throws Exception {
+        DataStructureDefinitionMetamacDto dsd1 = buildDsd(URN_1);
+        DataStructureDefinitionMetamacDto dsd2 = buildDsd(URN_2, FOREIGN_MAINTAINER_URN);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_1))).thenReturn(dsd1);
+        Mockito.when(dsdProcStatusTransitionExecutor.retrieveResourceByUrn(Mockito.any(ServiceContext.class), Mockito.eq(URN_2))).thenReturn(dsd2);
+        Mockito.when(srmCoreServiceFacade.retrieveMaintainerDefault(Mockito.any(ServiceContext.class)))
+                .thenThrow(new MetamacException(Collections.singletonList(buildExceptionItem("exception.srm.organisation.not_found"))));
+
+        UpdateDsdsProcStatusResult result = handler.executeSecurityAction(new UpdateDsdsProcStatusAction(Arrays.asList(URN_1, URN_2), ProcStatusEnum.INTERNALLY_PUBLISHED));
+
+        // Without a default maintainer to compare against, not even dsd1 (really the default maintainer's) can be told apart from dsd2 (a foreign one): both are excluded, each with its own failure
+        assertTrue(result.getUpdatedUrns().isEmpty());
+        assertEquals(2, result.getFailuresException().getWebExceptionItems().size());
+        MetamacWebExceptionItem parent = result.getFailuresException().getWebExceptionItems().get(0);
+        assertEquals(WebMessageExceptionsConstants.ERROR_PUBLISH_RESOURCE_INTERNALLY, parent.getCode());
+        assertEquals("exception.srm.organisation.not_found", parent.getMetamacWebExceptionItems().get(0).getCode());
+        Mockito.verify(dsdProcStatusTransitionExecutor, Mockito.never()).execute(Mockito.any(ServiceContext.class), Mockito.any(DataStructureDefinitionMetamacDto.class),
+                Mockito.any(ProcStatusEnum.class), Mockito.eq((Boolean) null), Mockito.anyMap());
     }
 
     @Test
@@ -248,7 +317,7 @@ public class UpdateDsdsProcStatusActionHandlerTest {
     }
 
     @Test
-    public void testUnreadableStatisticalOperationDoesNotStopTheOtherOperationNorExcludeItsResourceFromTheLoop() throws Exception {
+    public void testUnreadableStatisticalOperationExcludesItsResourceWithItsRealCauseInsteadOfAMisleadingOne() throws Exception {
         DataStructureDefinitionMetamacDto dsdOperationA = buildDsd(URN_1);
         DataStructureDefinitionMetamacDto dsdOperationB = buildDsd(URN_2);
         Operation operationB = new Operation();
@@ -259,9 +328,6 @@ public class UpdateDsdsProcStatusActionHandlerTest {
         Mockito.when(statisticalOperationsRestInternalFacade.retrieveOperation(Mockito.any(ServiceContext.class), Mockito.eq("OPERATION_A")))
                 .thenThrow(buildWebException("exception.access_control.api.statistical_operations.invocation.unknown"));
         Mockito.when(statisticalOperationsRestInternalFacade.retrieveOperation(Mockito.any(ServiceContext.class), Mockito.eq("OPERATION_B"))).thenReturn(operationB);
-        // Realistic stand-in for what the real executor does when its operationsByCode map is missing an entry: DsdProcStatusTransitionExecutorTest already covers that behaviour directly.
-        Mockito.when(dsdProcStatusTransitionExecutor.execute(Mockito.any(ServiceContext.class), Mockito.eq(dsdOperationA), Mockito.eq(ProcStatusEnum.EXTERNALLY_PUBLISHED), Mockito.eq((Boolean) null),
-                Mockito.anyMap())).thenThrow(buildWebException(WebMessageExceptionsConstants.MAINTAINABLE_ARTEFACT_ERROR_RELATED_OPERATION_NOT_EXTERNALLY_PUBLISHED));
         DataStructureDefinitionMetamacDto updatedDsdOperationB = buildDsd(URN_2);
         ArgumentCaptor<Map> operationsByCodeForB = ArgumentCaptor.forClass(Map.class);
         Mockito.when(dsdProcStatusTransitionExecutor.execute(Mockito.any(ServiceContext.class), Mockito.eq(dsdOperationB), Mockito.eq(ProcStatusEnum.EXTERNALLY_PUBLISHED), Mockito.eq((Boolean) null),
@@ -271,12 +337,17 @@ public class UpdateDsdsProcStatusActionHandlerTest {
 
         Mockito.verify(statisticalOperationsRestInternalFacade).retrieveOperation(Mockito.any(ServiceContext.class), Mockito.eq("OPERATION_A"));
         Mockito.verify(statisticalOperationsRestInternalFacade).retrieveOperation(Mockito.any(ServiceContext.class), Mockito.eq("OPERATION_B"));
-        Mockito.verify(dsdProcStatusTransitionExecutor).execute(Mockito.any(ServiceContext.class), Mockito.eq(dsdOperationA), Mockito.eq(ProcStatusEnum.EXTERNALLY_PUBLISHED), Mockito.eq((Boolean) null),
-                Mockito.anyMap());
+        // The resource whose operation could not be read is excluded from the loop instead of reaching the executor and failing there with the misleading "not externally published" error
+        Mockito.verify(dsdProcStatusTransitionExecutor, Mockito.never()).execute(Mockito.any(ServiceContext.class), Mockito.eq(dsdOperationA), Mockito.any(ProcStatusEnum.class),
+                Mockito.eq((Boolean) null), Mockito.anyMap());
         assertFalse("The operation that failed to resolve must not leak into the map used for the other resource", operationsByCodeForB.getValue().containsKey("OPERATION_A"));
         assertTrue(operationsByCodeForB.getValue().containsKey("OPERATION_B"));
         assertEquals(Collections.singletonList(URN_2), result.getUpdatedUrns());
-        assertEquals(2, result.getFailuresException().getWebExceptionItems().size());
+        // A single failure, hung on the affected DSD's URN, carrying the real cause
+        assertEquals(1, result.getFailuresException().getWebExceptionItems().size());
+        MetamacWebExceptionItem parent = result.getFailuresException().getWebExceptionItems().get(0);
+        assertEquals(WebMessageExceptionsConstants.ERROR_PUBLISH_RESOURCE_EXTERNALLY, parent.getCode());
+        assertEquals("exception.access_control.api.statistical_operations.invocation.unknown", parent.getMetamacWebExceptionItems().get(0).getCode());
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -284,8 +355,15 @@ public class UpdateDsdsProcStatusActionHandlerTest {
     // ------------------------------------------------------------------------------------------------------------
 
     private DataStructureDefinitionMetamacDto buildDsd(String urn) {
+        return buildDsd(urn, DEFAULT_MAINTAINER_URN);
+    }
+
+    private DataStructureDefinitionMetamacDto buildDsd(String urn, String maintainerUrn) {
         DataStructureDefinitionMetamacDto dsd = new DataStructureDefinitionMetamacDto();
         dsd.setUrn(urn);
+        RelatedResourceDto maintainer = new RelatedResourceDto();
+        maintainer.setUrn(maintainerUrn);
+        dsd.setMaintainer(maintainer);
         return dsd;
     }
 
@@ -297,5 +375,12 @@ public class UpdateDsdsProcStatusActionHandlerTest {
 
     private MetamacWebException buildWebException(String code) {
         return new MetamacWebException(code, code);
+    }
+
+    // Stubbed per test instead of in @Before: a mock invocation made while stubbing counts as an interaction, which would make verifyZeroInteractions(srmCoreServiceFacade) fail in tests that assert it is never called
+    private void stubDefaultMaintainer() throws Exception {
+        OrganisationMetamacDto defaultMaintainer = new OrganisationMetamacDto();
+        defaultMaintainer.setUrn(DEFAULT_MAINTAINER_URN);
+        Mockito.when(srmCoreServiceFacade.retrieveMaintainerDefault(Mockito.any(ServiceContext.class))).thenReturn(defaultMaintainer);
     }
 }

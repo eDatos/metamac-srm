@@ -23,7 +23,6 @@ import org.siemac.metamac.srm.web.client.presenter.MainPagePresenter;
 import org.siemac.metamac.srm.web.client.utils.MetamacWebCriteriaClientUtils;
 import org.siemac.metamac.srm.web.client.utils.PlaceRequestUtils;
 import org.siemac.metamac.srm.web.client.utils.WaitingAsyncCallbackHandlingExportResult;
-import org.siemac.metamac.srm.web.dsd.utils.DsdBulkExclusionReasonEnum;
 import org.siemac.metamac.srm.web.dsd.utils.DsdBulkSelection;
 import org.siemac.metamac.srm.web.dsd.view.handlers.DsdListUiHandlers;
 import org.siemac.metamac.srm.web.shared.ExportSDMXResourceAction;
@@ -278,7 +277,7 @@ public class DsdListPresenter extends Presenter<DsdListPresenter.DsdListView, Ds
     private void fireBulkProcStatusMessage(int requestedCount, UpdateDsdsProcStatusResult result, DsdBulkSelection selection) {
 
         int updatedCount = result.getUpdatedUrns() == null ? 0 : result.getUpdatedUrns().size();
-        String exclusionsText = buildExclusionsText(selection);
+        String exclusionsText = selection.buildExclusionsText();
 
         // Both trees travel in the same panel: a partial run carries failures of its own and, at the same time, warnings about the ones that did go through
         MetamacWebException reportedException = mergeExceptions(result.getFailuresException(), result.getNotificationException());
@@ -318,22 +317,6 @@ public class DsdListPresenter extends Presenter<DsdListPresenter.DsdListView, Ds
         items.addAll(failuresException.getWebExceptionItems());
         items.addAll(notificationException.getWebExceptionItems());
         return new MetamacWebException(items);
-    }
-
-    /**
-     * The excluded DSDs never reached the server, so their count comes from the client and is appended to the report in every scenario where there is one.
-     */
-    private String buildExclusionsText(DsdBulkSelection selection) {
-        StringBuilder text = new StringBuilder();
-        int temporalVersionCount = selection.getExcludedCount(DsdBulkExclusionReasonEnum.TEMPORAL_VERSION);
-        if (temporalVersionCount > 0) {
-            text.append(" ").append(getMessages().dsdsBulkExcludedTemporalVersion(String.valueOf(temporalVersionCount)));
-        }
-        int nonDefaultMaintainerCount = selection.getExcludedCount(DsdBulkExclusionReasonEnum.NON_DEFAULT_MAINTAINER);
-        if (nonDefaultMaintainerCount > 0) {
-            text.append(" ").append(getMessages().dsdsBulkExcludedNonDefaultMaintainer(String.valueOf(nonDefaultMaintainerCount)));
-        }
-        return text.toString();
     }
 
     @Override

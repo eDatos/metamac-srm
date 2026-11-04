@@ -351,15 +351,7 @@ public class DsdListViewImpl extends LifeCycleBaseListViewImpl<DsdListUiHandlers
         }
 
         // The excluded ones are announced before running, never after the fact
-        int temporalVersionCount = selection.getExcludedCount(DsdBulkExclusionReasonEnum.TEMPORAL_VERSION);
-        if (temporalVersionCount > 0) {
-            message = message + " " + getMessages().dsdsBulkExcludedTemporalVersion(String.valueOf(temporalVersionCount));
-        }
-        int nonDefaultMaintainerCount = selection.getExcludedCount(DsdBulkExclusionReasonEnum.NON_DEFAULT_MAINTAINER);
-        if (nonDefaultMaintainerCount > 0) {
-            message = message + " " + getMessages().dsdsBulkExcludedNonDefaultMaintainer(String.valueOf(nonDefaultMaintainerCount));
-        }
-        return message;
+        return message + selection.buildExclusionsText();
     }
 
     /**

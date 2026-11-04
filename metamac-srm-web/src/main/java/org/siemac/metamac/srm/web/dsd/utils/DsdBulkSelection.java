@@ -3,6 +3,8 @@ package org.siemac.metamac.srm.web.dsd.utils;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
+
 /**
  * A selection of DSDs split into the ones a bulk action can be run over and the ones left out, keeping the reason of every exclusion so that it can be explained to the user.
  * <p>
@@ -31,17 +33,22 @@ public class DsdBulkSelection {
         return eligibleUrns;
     }
 
-    public int getExcludedCount(DsdBulkExclusionReasonEnum reason) {
-        if (DsdBulkExclusionReasonEnum.TEMPORAL_VERSION.equals(reason)) {
-            return temporalVersionCount;
-        } else if (DsdBulkExclusionReasonEnum.NON_DEFAULT_MAINTAINER.equals(reason)) {
-            return nonDefaultMaintainerCount;
-        }
-        return 0;
-    }
-
     public boolean hasExclusions() {
         return temporalVersionCount > 0 || nonDefaultMaintainerCount > 0;
+    }
+
+    /**
+     * The sentences explaining what was left out, in the single wording used both before running the action and in its final report.
+     */
+    public String buildExclusionsText() {
+        StringBuilder text = new StringBuilder();
+        if (temporalVersionCount > 0) {
+            text.append(" ").append(MetamacSrmWeb.getMessages().dsdsBulkExcludedTemporalVersion(String.valueOf(temporalVersionCount)));
+        }
+        if (nonDefaultMaintainerCount > 0) {
+            text.append(" ").append(MetamacSrmWeb.getMessages().dsdsBulkExcludedNonDefaultMaintainer(String.valueOf(nonDefaultMaintainerCount)));
+        }
+        return text.toString();
     }
 
     /**

@@ -223,7 +223,6 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
     }
 
     // Resolves every distinct statistical operation before the loop, so publishing 50 resources of 3 operations costs 3 REST calls instead of 50; only needed to publish externally.
-    // Side effect: a resource whose operation could not be read is removed from `resources`, the same list pass 2 iterates, and given its own failure instead of silently reaching the executor and failing there with the misleading "not externally published" error
     private Map<String, Operation> retrieveOperationsByCode(ServiceContext serviceContext, ResourceProcStatusTransitionExecutor<T> executor, List<T> resources, ProcStatusEnum nextProcStatus,
             MetamacException failures) {
 
@@ -250,7 +249,7 @@ public abstract class UpdateResourcesProcStatusBaseActionHandler<A extends Actio
         return operationsByCode;
     }
 
-    // Every resource of an operation that could not be read gets its own failure, with the real cause, and is taken out of the list pass 2 iterates so it never reaches the executor
+    // Every resource of an operation that could not be read gets its own failure, with the real cause, and is taken out of the list pass 2 iterates so it never reaches the executor and fails there with a misleading "not externally published"
     private void excludeResourcesWithUnreadableOperation(List<T> resources, ResourceProcStatusTransitionExecutor<T> executor, String operationCode, ProcStatusEnum nextProcStatus,
             MetamacWebException cause, MetamacException failures) {
         Iterator<T> iterator = resources.iterator();

@@ -350,8 +350,8 @@ public class DsdListViewImpl extends LifeCycleBaseListViewImpl<DsdListUiHandlers
             message = getMessages().dsdsBulkPublishExternallyConfirmation(eligibleCount);
         }
 
-        // The excluded ones are announced before running, never after the fact
-        return message + selection.buildExclusionsText();
+        // The excluded ones are announced before running, never after the fact; the question always closes the message
+        return message + selection.buildExclusionsText() + " " + getConstants().dsdsBulkConfirmationQuestion();
     }
 
     /**

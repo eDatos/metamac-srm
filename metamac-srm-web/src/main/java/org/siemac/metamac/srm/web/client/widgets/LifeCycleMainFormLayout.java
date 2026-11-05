@@ -5,6 +5,7 @@ import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 import java.util.Date;
 
 import org.siemac.metamac.core.common.util.shared.VersionUtil;
+import org.siemac.metamac.srm.core.common.service.utils.shared.ProcStatusForActionsUtils;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 import org.siemac.metamac.srm.web.client.resources.GlobalResources;
 import org.siemac.metamac.web.common.client.widgets.MainFormLayoutButton;
@@ -178,28 +179,31 @@ public abstract class LifeCycleMainFormLayout extends InternationalMainFormLayou
             publishInternally.setTitle(getConstants().lifeCyclePublishInternally());
         }
 
-        // Show buttons depending on the status
-        if (ProcStatusEnum.DRAFT.equals(procStatus)) {
+        // Show the life cycle buttons according to the shared state table, so that the detail page and the listings can never disagree about which transitions are legal
+        if (ProcStatusForActionsUtils.canSendToProductionValidation(procStatus)) {
             showSendToProductionValidation();
-        } else if (ProcStatusEnum.VALIDATION_REJECTED.equals(procStatus)) {
-            showSendToProductionValidation();
-        } else if (ProcStatusEnum.PRODUCTION_VALIDATION.equals(procStatus)) {
+        }
+        if (ProcStatusForActionsUtils.canSendToDiffusionValidation(procStatus)) {
             showSendToDiffusionValidation();
+        }
+        if (ProcStatusForActionsUtils.canRejectValidation(procStatus)) {
             showRejectValidationButton();
-        } else if (ProcStatusEnum.DIFFUSION_VALIDATION.equals(procStatus)) {
+        }
+        if (ProcStatusForActionsUtils.canPublishInternally(procStatus)) {
             showPublishInternallyButton();
-            showRejectValidationButton();
-        } else if (ProcStatusEnum.INTERNALLY_PUBLISHED.equals(procStatus)) {
+        }
+        if (ProcStatusForActionsUtils.canPublishExternally(procStatus)) {
             showPublishExternallyButton();
+        }
+
+        // Rules that do not depend on the state table
+        if (ProcStatusEnum.INTERNALLY_PUBLISHED.equals(procStatus) || ProcStatusEnum.EXTERNALLY_PUBLISHED.equals(procStatus)) {
             showCreateTemporalVersionButton();
             showLifeCycleReSendStreamMessage();
-        } else if (ProcStatusEnum.EXTERNALLY_PUBLISHED.equals(procStatus)) {
-            showCreateTemporalVersionButton();
-            showLifeCycleReSendStreamMessage();
-            // Only cancel scheme validity if it has not been canceled previously
-            if (validTo == null) {
-                showCancelValidityButton();
-            }
+        }
+        // Only cancel scheme validity if it has not been canceled previously
+        if (ProcStatusEnum.EXTERNALLY_PUBLISHED.equals(procStatus) && validTo == null) {
+            showCancelValidityButton();
         }
         // Version SDMX resource button: this button will be shown when the resource is in a temporal version. Take into account that resources with a temporal version can be in any procStatus,
         // excepting INTERNALLY_PUBLISHED and EXTERNALLY_PUBLISHED.

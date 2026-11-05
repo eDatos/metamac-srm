@@ -3,7 +3,6 @@ package org.siemac.metamac.srm.web.organisation.view;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 import static org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.siemac.metamac.srm.core.organisation.dto.OrganisationSchemeMetamacBasicDto;
@@ -12,6 +11,7 @@ import org.siemac.metamac.srm.web.client.constants.SrmWebConstants;
 import org.siemac.metamac.srm.web.client.enums.ExportDetailEnum;
 import org.siemac.metamac.srm.web.client.enums.ExportReferencesEnum;
 import org.siemac.metamac.srm.web.client.utils.ResourceFieldUtils;
+import org.siemac.metamac.srm.web.client.view.LifeCycleBaseListViewImpl;
 import org.siemac.metamac.srm.web.client.widgets.VersionableResourcePaginatedCheckListGrid;
 import org.siemac.metamac.srm.web.dsd.widgets.ExportSdmxResourceWindow;
 import org.siemac.metamac.srm.web.organisation.model.ds.OrganisationSchemeDS;
@@ -30,19 +30,16 @@ import org.siemac.metamac.web.common.client.widgets.actions.PaginatedAction;
 import com.arte.statistic.sdmx.v2_1.domain.enume.organisation.domain.OrganisationSchemeTypeEnum;
 import com.google.gwt.user.client.ui.Widget;
 import com.google.inject.Inject;
-import com.gwtplatform.mvp.client.ViewWithUiHandlers;
 import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.grid.ListGridRecord;
 import com.smartgwt.client.widgets.grid.events.RecordClickEvent;
 import com.smartgwt.client.widgets.grid.events.RecordClickHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionChangedHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionEvent;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.toolbar.ToolStrip;
 import com.smartgwt.client.widgets.toolbar.ToolStripButton;
 
-public class OrganisationSchemeListViewImpl extends ViewWithUiHandlers<OrganisationSchemeListUiHandlers> implements OrganisationSchemeListPresenter.OrganisationSchemeListView {
+public class OrganisationSchemeListViewImpl extends LifeCycleBaseListViewImpl<OrganisationSchemeListUiHandlers> implements OrganisationSchemeListPresenter.OrganisationSchemeListView {
 
     private VLayout                                   panel;
 
@@ -88,7 +85,7 @@ public class OrganisationSchemeListViewImpl extends ViewWithUiHandlers<Organisat
         newButton.setVisible(OrganisationsClientSecurityUtils.canCreateOrganisationScheme());
 
         deleteButton = new ToolStripButton(getConstants().actionDelete(), RESOURCE.deleteListGrid().getURL());
-        deleteButton.setVisible(false);
+        registerSelectionDependentButton(deleteButton);
         deleteButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -98,7 +95,7 @@ public class OrganisationSchemeListViewImpl extends ViewWithUiHandlers<Organisat
         });
 
         exportButton = new ToolStripButton(MetamacSrmWeb.getConstants().actionExportSdmxMl(), org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE.exportResource().getURL());
-        exportButton.setVisible(false);
+        registerSelectionDependentButton(exportButton);
         exportButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -121,7 +118,7 @@ public class OrganisationSchemeListViewImpl extends ViewWithUiHandlers<Organisat
         });
 
         cancelValidityButton = new ToolStripButton(getConstants().lifeCycleCancelValidity(), GlobalResources.RESOURCE.disable().getURL());
-        cancelValidityButton.setVisible(false);
+        registerSelectionDependentButton(cancelValidityButton);
         cancelValidityButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -150,22 +147,7 @@ public class OrganisationSchemeListViewImpl extends ViewWithUiHandlers<Organisat
         });
         organisationSchemeList.getListGrid().setDataSource(new OrganisationSchemeDS());
         organisationSchemeList.getListGrid().setUseAllDataSourceFields(false);
-        organisationSchemeList.getListGrid().addSelectionChangedHandler(new SelectionChangedHandler() {
-
-            @Override
-            public void onSelectionChanged(SelectionEvent event) {
-                if (organisationSchemeList.getListGrid().getSelectedRecords().length > 0) {
-                    // Show delete button
-                    showListGridDeleteButton(organisationSchemeList.getListGrid().getSelectedRecords());
-                    // Show cancel validity button
-                    showListGridCancelValidityDeleteButton(organisationSchemeList.getListGrid().getSelectedRecords());
-                    // Show export button
-                    showListGridExportButton(organisationSchemeList.getListGrid().getSelectedRecords());
-                } else {
-                    hideSelectionDependentButtons();
-                }
-            }
-        });
+        organisationSchemeList.getListGrid().addSelectionChangedHandler(createSelectionChangedHandler(organisationSchemeList.getListGrid()));
 
         organisationSchemeList.getListGrid().addRecordClickHandler(new RecordClickHandler() {
 
@@ -248,66 +230,38 @@ public class OrganisationSchemeListViewImpl extends ViewWithUiHandlers<Organisat
         organisationSchemeList.getListGrid().setData(records);
     }
 
-    private void showListGridDeleteButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesCanBeDeleted = true;
-        for (ListGridRecord record : records) {
-            OrganisationSchemeMetamacBasicDto organisationSchemeMetamacDto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
-            if (!OrganisationsClientSecurityUtils.canDeleteOrganisationScheme(organisationSchemeMetamacDto.getLifeCycle().getProcStatus())) {
-                allSelectedSchemesCanBeDeleted = false;
-                break;
-            }
-        }
-        if (allSelectedSchemesCanBeDeleted) {
-            deleteButton.show();
-        } else {
-            deleteButton.hide();
-        }
-    }
+    @Override
+    protected void updateSelectionDependentButtonsVisibility(ListGridRecord[] records) {
+        showButtonIfAllRecordsMatch(deleteButton, records, new RecordPredicate() {
 
-    private void showListGridCancelValidityDeleteButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesValidityCanBeCanceled = true;
-        for (ListGridRecord record : records) {
-            OrganisationSchemeMetamacBasicDto organisationSchemeMetamacDto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
-            // Do not show cancel validity button if scheme is not published externally or if scheme validity has been canceled previously
-            if (!OrganisationsClientSecurityUtils.canCancelOrganisationSchemeValidity(organisationSchemeMetamacDto)) {
-                allSelectedSchemesValidityCanBeCanceled = false;
+            @Override
+            public boolean matches(ListGridRecord record) {
+                OrganisationSchemeMetamacBasicDto organisationSchemeMetamacDto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
+                return OrganisationsClientSecurityUtils.canDeleteOrganisationScheme(organisationSchemeMetamacDto.getLifeCycle().getProcStatus());
             }
-        }
-        if (allSelectedSchemesValidityCanBeCanceled) {
-            cancelValidityButton.show();
-        } else {
-            cancelValidityButton.hide();
-        }
-    }
+        });
 
-    private void showListGridExportButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesCanBeExported = true;
-        for (ListGridRecord record : records) {
-            OrganisationSchemeMetamacBasicDto organisationSchemeMetamacDto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
-            // Do not show cancel validity button if scheme is not published externally or if scheme validity has been canceled previously
-            if (!OrganisationsClientSecurityUtils.canExportOrganisationScheme(organisationSchemeMetamacDto.getVersionLogic())) {
-                allSelectedSchemesCanBeExported = false;
+        // Do not show cancel validity button if the organisation scheme is not published externally or if its validity has been canceled previously
+        showButtonIfAllRecordsMatch(cancelValidityButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                OrganisationSchemeMetamacBasicDto organisationSchemeMetamacDto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
+                return OrganisationsClientSecurityUtils.canCancelOrganisationSchemeValidity(organisationSchemeMetamacDto);
             }
-        }
-        if (allSelectedSchemesCanBeExported) {
-            exportButton.show();
-        } else {
-            exportButton.hide();
-        }
+        });
+
+        showButtonIfAllRecordsMatch(exportButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                OrganisationSchemeMetamacBasicDto organisationSchemeMetamacDto = ((OrganisationSchemeRecord) record).getOrganisationSchemeBasicDto();
+                return OrganisationsClientSecurityUtils.canExportOrganisationScheme(organisationSchemeMetamacDto.getVersionLogic());
+            }
+        });
     }
 
     private List<String> getSelectedOrganisationSchemesUrns() {
-        List<String> urns = new ArrayList<String>();
-        for (ListGridRecord record : organisationSchemeList.getListGrid().getSelectedRecords()) {
-            OrganisationSchemeRecord schemeRecord = (OrganisationSchemeRecord) record;
-            urns.add(schemeRecord.getUrn());
-        }
-        return urns;
-    }
-
-    private void hideSelectionDependentButtons() {
-        deleteButton.hide();
-        cancelValidityButton.hide();
-        exportButton.hide();
+        return getSelectedUrns(organisationSchemeList.getListGrid());
     }
 }

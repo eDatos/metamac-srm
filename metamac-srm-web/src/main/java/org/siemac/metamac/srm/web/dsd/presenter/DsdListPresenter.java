@@ -3,11 +3,13 @@ package org.siemac.metamac.srm.web.dsd.presenter;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getMessages;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.siemac.metamac.core.common.util.shared.StringUtils;
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacBasicDto;
 import org.siemac.metamac.srm.core.dsd.dto.DataStructureDefinitionMetamacDto;
+import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 import org.siemac.metamac.srm.navigation.shared.NameTokens;
 import org.siemac.metamac.srm.web.client.LoggedInGatekeeper;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
@@ -21,6 +23,7 @@ import org.siemac.metamac.srm.web.client.presenter.MainPagePresenter;
 import org.siemac.metamac.srm.web.client.utils.MetamacWebCriteriaClientUtils;
 import org.siemac.metamac.srm.web.client.utils.PlaceRequestUtils;
 import org.siemac.metamac.srm.web.client.utils.WaitingAsyncCallbackHandlingExportResult;
+import org.siemac.metamac.srm.web.dsd.utils.DsdBulkSelection;
 import org.siemac.metamac.srm.web.dsd.view.handlers.DsdListUiHandlers;
 import org.siemac.metamac.srm.web.shared.ExportSDMXResourceAction;
 import org.siemac.metamac.srm.web.shared.code.GetCodelistsAction;
@@ -41,9 +44,14 @@ import org.siemac.metamac.srm.web.shared.dsd.GetDsdsAction;
 import org.siemac.metamac.srm.web.shared.dsd.GetDsdsResult;
 import org.siemac.metamac.srm.web.shared.dsd.SaveDsdAction;
 import org.siemac.metamac.srm.web.shared.dsd.SaveDsdResult;
+import org.siemac.metamac.srm.web.shared.dsd.UpdateDsdsProcStatusAction;
+import org.siemac.metamac.srm.web.shared.dsd.UpdateDsdsProcStatusResult;
+import org.siemac.metamac.web.common.client.enums.MessageTypeEnum;
 import org.siemac.metamac.web.common.client.events.SetTitleEvent;
 import org.siemac.metamac.web.common.client.events.ShowMessageEvent;
 import org.siemac.metamac.web.common.client.utils.WaitingAsyncCallbackHandlingError;
+import org.siemac.metamac.web.common.shared.exception.MetamacWebException;
+import org.siemac.metamac.web.common.shared.exception.MetamacWebExceptionItem;
 
 import com.arte.statistic.sdmx.v2_1.domain.enume.srm.domain.RelatedResourceTypeEnum;
 import com.google.gwt.event.shared.GwtEvent.Type;
@@ -238,6 +246,77 @@ public class DsdListPresenter extends Presenter<DsdListPresenter.DsdListView, Ds
                         MetamacWebCriteriaClientUtils.addLastVersionConditionToDataStructureDefinitionWebCriteria(getView().getDataStructureDefinitionWebCriteria()));
             }
         });
+    }
+
+    @Override
+    public void updateDsdsProcStatus(final List<String> urns, ProcStatusEnum nextProcStatus, final DsdBulkSelection selection) {
+        dispatcher.execute(new UpdateDsdsProcStatusAction(urns, nextProcStatus), new WaitingAsyncCallbackHandlingError<UpdateDsdsProcStatusResult>(this) {
+
+            @Override
+            public void onWaitSuccess(UpdateDsdsProcStatusResult result) {
+                fireBulkProcStatusMessage(urns.size(), result, selection);
+            }
+
+            @Override
+            protected void afterResult() {
+                retrieveDsdList(SrmWebConstants.SCHEME_LIST_FIRST_RESULT, SrmWebConstants.SCHEME_LIST_MAX_RESULTS,
+                        MetamacWebCriteriaClientUtils.addLastVersionConditionToDataStructureDefinitionWebCriteria(getView().getDataStructureDefinitionWebCriteria()));
+            }
+        });
+    }
+
+    /**
+     * Reports what happened with the whole request, closing the count against what the user had selected.
+     * <p>
+     * Only one panel can be shown at a time, so the outcome decides its severity: green when everything went through, amber when something is worth reading and red when nothing could be updated. Any
+     * exclusion degrades the panel to amber on purpose: green hides itself after a few seconds and the warning about the excluded resources would go unnoticed.
+     * </p>
+     *
+     * @param requestedCount DSDs actually sent to the server, which excludes the ones left out on the client
+     */
+    private void fireBulkProcStatusMessage(int requestedCount, UpdateDsdsProcStatusResult result, DsdBulkSelection selection) {
+
+        int updatedCount = result.getUpdatedUrns() == null ? 0 : result.getUpdatedUrns().size();
+        String exclusionsText = selection.buildExclusionsText();
+
+        // Both trees travel in the same panel: a partial run carries failures of its own and, at the same time, warnings about the ones that did go through
+        MetamacWebException reportedException = mergeExceptions(result.getFailuresException(), result.getNotificationException());
+
+        if (updatedCount == 0 && requestedCount > 0) {
+            String message = getConstants().dsdsBulkNoneUpdated() + exclusionsText;
+            DsdListPresenter.this.fireEvent(new ShowMessageEvent(message, reportedException, MessageTypeEnum.ERROR));
+            return;
+        }
+
+        boolean partial = updatedCount < requestedCount;
+        String message = partial
+                ? getMessages().dsdsBulkUpdatedPartially(String.valueOf(updatedCount), String.valueOf(requestedCount))
+                : getMessages().dsdsBulkUpdated(String.valueOf(updatedCount));
+        message = message + exclusionsText;
+
+        // A partial run is always worth reading, even in the unlikely case that nothing came back to hang below the message
+        if (partial || reportedException != null || selection.hasExclusions()) {
+            ShowMessageEvent.fireWarningMessageWithError(DsdListPresenter.this, message, reportedException);
+        } else {
+            ShowMessageEvent.fireSuccessMessage(DsdListPresenter.this, message);
+        }
+    }
+
+    /**
+     * Joins the two trees the server reports into the single one the panel can show, without touching either of them: what failed and what went through but is worth warning about are told apart by
+     * their own wording, not by arriving in separate messages.
+     */
+    private MetamacWebException mergeExceptions(MetamacWebException failuresException, MetamacWebException notificationException) {
+        if (failuresException == null) {
+            return notificationException;
+        }
+        if (notificationException == null) {
+            return failuresException;
+        }
+        List<MetamacWebExceptionItem> items = new ArrayList<MetamacWebExceptionItem>();
+        items.addAll(failuresException.getWebExceptionItems());
+        items.addAll(notificationException.getWebExceptionItems());
+        return new MetamacWebException(items);
     }
 
     @Override

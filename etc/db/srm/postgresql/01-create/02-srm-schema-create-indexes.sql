@@ -54,4 +54,9 @@ CREATE INDEX pk_tb_lis_annotation_types_title_fk ON tb_lis_annotation_types USIN
 CREATE INDEX pk_tb_resource_elements_short_name_fk ON tb_resource_elements USING btree (short_name_fk);
 CREATE INDEX pk_tb_resource_elements_comment_fk ON tb_resource_elements USING btree (comment_fk);
 
+-- Uniones del camino de publicación de un DSD. En las dos tablas la columna por la que se busca ocupa
+-- la segunda posición de la clave primaria, así que el índice de la clave primaria no las cubre.
+CREATE INDEX pk_tb_strversion_componentlist_structure_version_fk ON tb_strversion_componentlist USING btree (structure_version_fk);
+CREATE INDEX pk_tb_componentlist_component_component_list_fk ON tb_componentlist_component USING btree (component_list_fk);
+
 commit;

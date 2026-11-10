@@ -20,9 +20,10 @@ public class ConfirmationWindow extends CustomWindow {
 
     public ConfirmationWindow(String title, String questionMessage) {
         super(title);
-        setHeight(170);
+        setAutoSize(true);
 
         Label label = new Label(questionMessage);
+        label.setWidth(330);
         label.setAutoHeight();
         label.setIcon(GlobalResources.RESOURCE.ask().getURL());
         label.setIconSize(32);
@@ -47,6 +48,7 @@ public class ConfirmationWindow extends CustomWindow {
         });
 
         HLayout buttonsLayout = new HLayout(2);
+        buttonsLayout.setWidth(330);
         buttonsLayout.addMember(yesButton);
         buttonsLayout.addMember(noButton);
         buttonsLayout.setAlign(Alignment.CENTER);

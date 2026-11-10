@@ -1040,7 +1040,7 @@
                     },
                     "description":"${msg['api.doc.swagger.definitions.CategoryResource.properties.categoryElement.description']}",
                     "$ref":"#/definitions/CategoryElementResource"
-                  },
+                  }
                }
             }
          ],
@@ -1512,7 +1512,7 @@
                      },
                      "description":"${msg['api.doc.swagger.definitions.Concept.properties.pluralName.description']}",
                      "$ref":"#/definitions/InternationalString"
-                  },
+                  }
 
                }
             }
@@ -4136,7 +4136,7 @@
                      },
                      "description":"${msg['api.doc.swagger.definitions.VersionableArtefact.properties.lastUpdated.description']}",
                      "type":"string"
-                  },
+                  }
                }
             }
          ],

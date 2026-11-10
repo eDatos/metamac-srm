@@ -10,7 +10,6 @@ import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Opera
 import org.siemac.metamac.rest.statistical_operations_internal.v1_0.domain.Operations;
 import org.siemac.metamac.srm.core.common.error.ServiceExceptionParameters;
 import org.siemac.metamac.web.common.server.rest.utils.RestExceptionUtils;
-import org.siemac.metamac.web.common.server.utils.WebTranslateExceptions;
 import org.siemac.metamac.web.common.shared.exception.MetamacWebException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -19,13 +18,10 @@ import org.springframework.stereotype.Component;
 public class StatisticalOperationsRestInternalFacadeImpl implements StatisticalOperationsRestInternalFacade {
 
     @Autowired
-    private RestApiLocator         restApiLocator;
+    private RestApiLocator     restApiLocator;
 
     @Autowired
-    private RestExceptionUtils     restExceptionUtils;
-
-    @Autowired
-    private WebTranslateExceptions webTranslateExceptions;
+    private RestExceptionUtils restExceptionUtils;
 
     @Override
     public Operation retrieveOperation(ServiceContext serviceContext, String operationCode) throws MetamacWebException {

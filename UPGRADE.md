@@ -8,6 +8,11 @@
 
 *Se deberá realizar primero la actualización de la versión 1.0.0 a la 2.0.0 y luego desde la 2.0.0 a la 3.0.0*
 
+## 8.20.0 a 8.21.0
+* Se han realizado cambios en la base de datos PostgreSQL, por ello se proveen una serie de scripts SQL para adaptarse a la nueva versión.
+  * Dejar para el final la ejecución de scripts de migración de la carpeta [etc/changes-from-release/8.20.0/db/srm/postgresql/] 
+
+
 ## 8.19.0 a 8.20.0
   * Para que CKAN disponga de `visualizerHtmlLink` también para los recursos ya publicados, hay  que relanzar el job `ResendPublishedResourcesKafkaMessageJob`, que reenvía el mensaje kafka de la última versión publicada de todos los recursos del SRM:
     1. Actualizar la property `metamac.srm.resend_resources_kafka_message.cron_expression` (tabla `TB_DATA_CONFIGURATIONS`) con una expresión cron cuya próxima ejecución caiga poco después del reinicio previsto. Ej.:

@@ -63,7 +63,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -104,7 +104,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -146,7 +146,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -185,7 +185,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -279,7 +279,7 @@
                   "in":"path",
                   "type":"string",
                   "description":"${msg['api.doc.swagger.paths.v1_0.agencyschemes.agencyID.resourceID.version.agencies.organisationID.get.parameters.3.description']}"
-               },
+               }
               
             ],
             "responses":{
@@ -320,7 +320,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/categorisationQueryParam"},
-                {"$ref":"#/components/parameters/categorisationOrderByParam"},
+                {"$ref":"#/components/parameters/categorisationOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -361,7 +361,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/categorisationQueryParam"},
-                {"$ref":"#/components/parameters/categorisationOrderByParam"},
+                {"$ref":"#/components/parameters/categorisationOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -403,7 +403,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/categorisationQueryParam"},
-                {"$ref":"#/components/parameters/categorisationOrderByParam"},
+                {"$ref":"#/components/parameters/categorisationOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -442,7 +442,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -482,7 +482,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/categorySchemeQueryParam"},
-                {"$ref":"#/components/parameters/categorySchemeOrderByParam"},
+                {"$ref":"#/components/parameters/categorySchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -523,7 +523,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/categorySchemeQueryParam"},
-                {"$ref":"#/components/parameters/categorySchemeOrderByParam"},
+                {"$ref":"#/components/parameters/categorySchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -565,7 +565,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/categorySchemeQueryParam"},
-                {"$ref":"#/components/parameters/categorySchemeOrderByParam"},
+                {"$ref":"#/components/parameters/categorySchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -604,7 +604,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -845,7 +845,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/codelistQueryParam"},
-                {"$ref":"#/components/parameters/codelistOrderByParam"},
+                {"$ref":"#/components/parameters/codelistOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -886,7 +886,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/codelistQueryParam"},
-                {"$ref":"#/components/parameters/codelistOrderByParam"},
+                {"$ref":"#/components/parameters/codelistOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -928,7 +928,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/codelistQueryParam"},
-                {"$ref":"#/components/parameters/codelistOrderByParam"},
+                {"$ref":"#/components/parameters/codelistOrderByParam"}
               
             ],
             "responses":{
@@ -968,7 +968,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -1007,7 +1007,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -1283,7 +1283,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/conceptSchemasQueryParam"},
-                {"$ref":"#/components/parameters/conceptSchemasOrderByParam"},
+                {"$ref":"#/components/parameters/conceptSchemasOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -1324,7 +1324,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/conceptSchemasQueryParam"},
-                {"$ref":"#/components/parameters/conceptSchemasOrderByParam"},
+                {"$ref":"#/components/parameters/conceptSchemasOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -1366,7 +1366,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/conceptSchemasQueryParam"},
-                {"$ref":"#/components/parameters/conceptSchemasOrderByParam"},
+                {"$ref":"#/components/parameters/conceptSchemasOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -1405,7 +1405,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -1507,7 +1507,7 @@
                   "in":"path",
                   "type":"string",
                   "description":"${msg['api.doc.swagger.paths.v1_0.conceptschemes.agencyID.resourceID.version.concepts.conceptID.get.parameters.3.description']}"
-               },
+               }
              
             ],
             "responses":{
@@ -1548,7 +1548,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/contentConstraintQueryParam"},
-                {"$ref":"#/components/parameters/contentConstraintOrderByParam"},
+                {"$ref":"#/components/parameters/contentConstraintOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -1589,7 +1589,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/contentConstraintQueryParam"},
-                {"$ref":"#/components/parameters/contentConstraintOrderByParam"},
+                {"$ref":"#/components/parameters/contentConstraintOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -1631,7 +1631,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/contentConstraintQueryParam"},
-                {"$ref":"#/components/parameters/contentConstraintOrderByParam"},
+                {"$ref":"#/components/parameters/contentConstraintOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -1670,7 +1670,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -1715,7 +1715,7 @@
                },
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -1755,7 +1755,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -1796,7 +1796,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -1838,7 +1838,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -1877,7 +1877,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -1971,7 +1971,7 @@
                   "in":"path",
                   "type":"string",
                   "description":"${msg['api.doc.swagger.paths.v1_0.dataconsumerschemes.agencyID.resourceID.version.dataconsumers.organisationID.get.parameters.3.description']}"
-               },
+               }
               
             ],
             "responses":{
@@ -2012,7 +2012,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2053,7 +2053,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2095,7 +2095,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2134,7 +2134,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -2228,7 +2228,7 @@
                   "in":"path",
                   "type":"string",
                   "description":"${msg['api.doc.swagger.paths.v1_0.dataproviderschemes.agencyID.resourceID.version.dataproviders.organisationID.get.parameters.3.description']}"
-               },
+               }
             ],
             "responses":{
                "200":{
@@ -2268,7 +2268,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/dataStructuresQueryParam"},
-                {"$ref":"#/components/parameters/dataStructuresOrderByParam"},
+                {"$ref":"#/components/parameters/dataStructuresOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2309,7 +2309,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/dataStructuresQueryParam"},
-                {"$ref":"#/components/parameters/dataStructuresOrderByParam"},
+                {"$ref":"#/components/parameters/dataStructuresOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2351,7 +2351,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/dataStructuresQueryParam"},
-                {"$ref":"#/components/parameters/dataStructuresOrderByParam"},
+                {"$ref":"#/components/parameters/dataStructuresOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2436,7 +2436,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2477,7 +2477,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2519,7 +2519,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2558,7 +2558,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -2654,7 +2654,7 @@
                   "in":"path",
                   "type":"string",
                   "description":"${msg['api.doc.swagger.paths.v1_0.organisationschemes.agencyID.resourceID.version.organisations.organisationID.get.parameters.3.description']}"
-               },
+               }
               
             ],
             "responses":{
@@ -2695,7 +2695,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2736,7 +2736,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2778,7 +2778,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/organizationSchemeQueryParam"},
-                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"},
+                {"$ref":"#/components/parameters/organizationSchemeOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -2817,7 +2817,7 @@
             "parameters":[
                 {"$ref":"#/components/parameters/agencyIdParam"},
                 {"$ref":"#/components/parameters/resourceIdParam"},
-                {"$ref":"#/components/parameters/versionParam"},
+                {"$ref":"#/components/parameters/versionParam"}
             ],
             "responses":{
                "200":{
@@ -2911,7 +2911,7 @@
                   "in":"path",
                   "type":"string",
                   "description":"${msg['api.doc.swagger.paths.v1_0.organisationunitschemes.agencyID.resourceID.version.organisationunits.organisationID.get.parameters.3.description']}"
-               },
+               }
               
             ],
             "responses":{
@@ -2952,7 +2952,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/variableFamilyQueryParam"},
-                {"$ref":"#/components/parameters/variableFamilyOrderByParam"},
+                {"$ref":"#/components/parameters/variableFamilyOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -3040,7 +3040,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/variableQueryParam"},
-                {"$ref":"#/components/parameters/variableOrderByParam"},
+                {"$ref":"#/components/parameters/variableOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -3080,7 +3080,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/variableQueryParam"},
-                {"$ref":"#/components/parameters/variableOrderByParam"},
+                {"$ref":"#/components/parameters/variableOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -3310,7 +3310,7 @@
                 {"$ref":"#/components/parameters/limitParam"},
                 {"$ref":"#/components/parameters/offsetParam"},
                 {"$ref":"#/components/parameters/categoryElementQueryParam"},
-                {"$ref":"#/components/parameters/categoryElementOrderByParam"},
+                {"$ref":"#/components/parameters/categoryElementOrderByParam"}
             ],
             "responses":{
                "200":{
@@ -3352,7 +3352,7 @@
             "responses":{
                "200":{
                   "schema":{
-                     "description":"${msg['api.doc.swagger.paths.v1_0.categoryelements.resourceID.get.responses.200.schema.description']}",
+                     "description":"${msg['api.doc.swagger.paths.v1_0.categoryelements.resourceID.get.responses.200.schema.description']}"
                   },
                   "headers":{
                   },
@@ -3386,7 +3386,7 @@
             "responses":{
                "200":{
                   "schema":{
-                     "description":"${msg['api.doc.swagger.paths.v1_0.categoryelements.resourceID.logo.get.responses.200.schema.description']}",
+                     "description":"${msg['api.doc.swagger.paths.v1_0.categoryelements.resourceID.logo.get.responses.200.schema.description']}"
                   },
                   "headers":{
                   },
@@ -3403,7 +3403,7 @@
                }
             }
          }
-      },
+      }
       
    }
 }

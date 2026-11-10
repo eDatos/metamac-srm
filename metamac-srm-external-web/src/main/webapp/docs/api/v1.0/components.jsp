@@ -288,7 +288,7 @@ public String queryDescriptionWithParams(String queryDescription, String validOp
           "in":"query",
           "type":"string",
           "description":"<%= orderByDescription %><br><%=validFieldIdAux %><%= criteriosDeOrden %><br><%=exampleOrderBy %>"
-        },
+        }
         
     }
 },

@@ -19,6 +19,7 @@ import org.siemac.metamac.srm.core.code.invocation.service.NoticesRestInternalSe
 import org.siemac.metamac.srm.core.common.error.ServiceExceptionParameters;
 import org.siemac.metamac.srm.core.common.error.ServiceExceptionType;
 import org.siemac.metamac.srm.core.common.service.utils.SrmServiceUtils;
+import org.siemac.metamac.srm.core.common.service.utils.shared.ProcStatusForActionsUtils;
 import org.siemac.metamac.srm.core.conf.SrmConfiguration;
 import org.siemac.metamac.srm.core.dsd.domain.DataStructureDefinitionVersionMetamac;
 import org.siemac.metamac.srm.core.dsd.serviceapi.DataStructureDefinitionMetamacService;
@@ -53,12 +54,13 @@ public abstract class LifeCycleImpl implements LifeCycle {
 
     private static final Logger                   LOG                                    = LoggerFactory.getLogger(LifeCycleImpl.class);
 
-    protected static final ProcStatusEnum[]       procStatusToSendToProductionValidation = {ProcStatusEnum.DRAFT, ProcStatusEnum.VALIDATION_REJECTED};
-    protected static final ProcStatusEnum[]       procStatusToSendToDiffusionValidation  = {ProcStatusEnum.PRODUCTION_VALIDATION};
-    protected static final ProcStatusEnum[]       procStatusToRejectProductionValidation = {ProcStatusEnum.PRODUCTION_VALIDATION};
-    protected static final ProcStatusEnum[]       procStatusToRejectDiffusionValidation  = {ProcStatusEnum.DIFFUSION_VALIDATION};
-    protected static final ProcStatusEnum[]       procStatusToPublishInternally          = {ProcStatusEnum.DIFFUSION_VALIDATION};
-    protected static final ProcStatusEnum[]       procStatusToPublishExternally          = {ProcStatusEnum.INTERNALLY_PUBLISHED};
+    // Source states of every transition. The table lives in ProcStatusForActionsUtils so that the GWT client decides which buttons to show using the very same definition.
+    protected static final ProcStatusEnum[]       procStatusToSendToProductionValidation = ProcStatusForActionsUtils.getProcStatusToSendToProductionValidation();
+    protected static final ProcStatusEnum[]       procStatusToSendToDiffusionValidation  = ProcStatusForActionsUtils.getProcStatusToSendToDiffusionValidation();
+    protected static final ProcStatusEnum[]       procStatusToRejectProductionValidation = ProcStatusForActionsUtils.getProcStatusToRejectProductionValidation();
+    protected static final ProcStatusEnum[]       procStatusToRejectDiffusionValidation  = ProcStatusForActionsUtils.getProcStatusToRejectDiffusionValidation();
+    protected static final ProcStatusEnum[]       procStatusToPublishInternally          = ProcStatusForActionsUtils.getProcStatusToPublishInternally();
+    protected static final ProcStatusEnum[]       procStatusToPublishExternally          = ProcStatusForActionsUtils.getProcStatusToPublishExternally();
 
     // Due to java restrictions, this must be inialized out of constructor of LifeCycle
     protected LifeCycleCallback                   callback                               = null;
@@ -235,7 +237,11 @@ public abstract class LifeCycleImpl implements LifeCycle {
         } else {
             sendStreamMessageResult = callback.notifyPublicationAfterCommit(srmResourceVersion);
         }
-        scheduleAssociatedDsdsNotification(ctx, srmResourceVersion);
+        // Looking for the DSDs that use this resource only makes sense when the resource can actually be used by one. For the rest it is a search that cannot match anything, and it is not cheap:
+        // it walks the whole graph of every candidate DSD.
+        if (callback.canBeUsedAsDsdComponentRepresentation()) {
+            scheduleAssociatedDsdsNotification(ctx, srmResourceVersion);
+        }
 
         return new ResourceVersionPublicationResult<>(sendStreamMessageResult.getContent(), sendStreamMessageResult.getExceptions(), srmResourceVersion);
     }
@@ -501,6 +507,11 @@ public abstract class LifeCycleImpl implements LifeCycle {
         // Other
         public MetamacExceptionItem buildExceptionItemWrongProcStatus(Object srmResourceVersion, String[] procStatusExpecteds);
         public Boolean canHaveCategorisations();
+        /**
+         * Whether this kind of resource can be the enumeration of the representation of a DSD component, which is the only way a DSD can end up referencing it. Only codelists and concept schemes
+         * can, so for the rest there is no point in looking for the DSDs that use them.
+         */
+        public Boolean canBeUsedAsDsdComponentRepresentation();
         public Object mergeTemporal(ServiceContext ctx, Object srmResourceVersion) throws MetamacException;
         public Boolean isTemporalToPublishExternally(ServiceContext ctx, Object srmResourceVersion) throws MetamacException;
         public SendStreamMessageResult notifyPublicationAfterCommit(Object message);

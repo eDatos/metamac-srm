@@ -185,6 +185,8 @@ public class CodesRest2DoMapperImpl extends BaseRest2DoMapperV10Impl implements 
                     return buildSculptorPropertyCriteria(CodeMetamacProperties.variableElement().identifiableArtefact().urn(), PropertyTypeEnum.STRING, propertyRestriction);
                 case ANNOTATION_TEXT:
                     return buildSculptorPropertyCriteria(CodeMetamacProperties.nameableArtefact().annotations().text().texts().label(), PropertyTypeEnum.STRING, propertyRestriction);
+                case ANNOTATION_TYPE:
+                    return buildSculptorPropertyCriteria(CodeMetamacProperties.nameableArtefact().annotations().annotationType().code(), PropertyTypeEnum.STRING, propertyRestriction);
                 case PARENT:
                     return buildSculptorPropertyCriteria(CodeMetamacProperties.parent().nameableArtefact().code(), PropertyTypeEnum.STRING, propertyRestriction);
                 default:

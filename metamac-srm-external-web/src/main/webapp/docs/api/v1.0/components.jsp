@@ -38,6 +38,7 @@ public String queryDescriptionWithParams(String queryDescription, String validOp
    String isRecommended = messagesBundle.getString("api.doc.swagger.components.isRecommended");
    String variableElementUrn = messagesBundle.getString("api.doc.swagger.components.variableElementUrn");
    String annotationText = messagesBundle.getString("api.doc.swagger.components.annotationText");
+   String annotationType = messagesBundle.getString("api.doc.swagger.components.annotationType");
    String codelistUrn = messagesBundle.getString("api.doc.swagger.components.codelistUrn");
    String codelistLatest = messagesBundle.getString("api.doc.swagger.components.codelistLatest");
    String statisticalOperationUrn = messagesBundle.getString("api.doc.swagger.components.statisticalOperationUrn");
@@ -119,7 +120,7 @@ public String queryDescriptionWithParams(String queryDescription, String validOp
         "name":"query",
         "in":"query",
         "type":"string",
-        "description": "<%= queryDescriptionWithParams(queryDescription, validOperators, messagesBundle, id, urn, name, shortName, parent, description, codelistUrn, codelistLatest, geographicalGranularityUrn, variableElementUrn, annotationText) %>"
+        "description": "<%= queryDescriptionWithParams(queryDescription, validOperators, messagesBundle, id, urn, name, shortName, parent, description, codelistUrn, codelistLatest, geographicalGranularityUrn, variableElementUrn, annotationText, annotationType) %>"
         },
         "codelistOrderByParam": {
           "name":"orderBy",

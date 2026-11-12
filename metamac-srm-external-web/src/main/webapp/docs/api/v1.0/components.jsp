@@ -37,6 +37,8 @@ public String queryDescriptionWithParams(String queryDescription, String validOp
    String codelistFamilyUrn = messagesBundle.getString("api.doc.swagger.components.codelistFamilyUrn");
    String isRecommended = messagesBundle.getString("api.doc.swagger.components.isRecommended");
    String variableElementUrn = messagesBundle.getString("api.doc.swagger.components.variableElementUrn");
+   String annotationText = messagesBundle.getString("api.doc.swagger.components.annotationText");
+   String annotationType = messagesBundle.getString("api.doc.swagger.components.annotationType");
    String codelistUrn = messagesBundle.getString("api.doc.swagger.components.codelistUrn");
    String codelistLatest = messagesBundle.getString("api.doc.swagger.components.codelistLatest");
    String statisticalOperationUrn = messagesBundle.getString("api.doc.swagger.components.statisticalOperationUrn");
@@ -60,6 +62,7 @@ public String queryDescriptionWithParams(String queryDescription, String validOp
    String geographicalGranularityUrn = messagesBundle.getString("api.doc.swagger.components.geographicalGranularityUrn");
    String organisationSchemeLatest = messagesBundle.getString("api.doc.swagger.components.organisationSchemeLatest");
    String conceptSchemeUrn = messagesBundle.getString("api.doc.swagger.components.conceptSchemeUrn");
+   String conceptSchemeName = messagesBundle.getString("api.doc.swagger.components.conceptSchemeName");
    String conceptSchemeStatisticalOperationUrn = messagesBundle.getString("api.doc.swagger.components.conceptSchemeStatisticalOperationUrn");
    String conceptSchemeType = messagesBundle.getString("api.doc.swagger.components.conceptSchemeType");
    String attributeConceptUrn = messagesBundle.getString("api.doc.swagger.components.attributeConceptUrn");
@@ -117,7 +120,7 @@ public String queryDescriptionWithParams(String queryDescription, String validOp
         "name":"query",
         "in":"query",
         "type":"string",
-        "description": "<%= queryDescriptionWithParams(queryDescription, validOperators, messagesBundle, id, urn, name, shortName, parent, description, codelistUrn, codelistLatest, geographicalGranularityUrn, variableElementUrn) %>"
+        "description": "<%= queryDescriptionWithParams(queryDescription, validOperators, messagesBundle, id, urn, name, shortName, parent, description, codelistUrn, codelistLatest, geographicalGranularityUrn, variableElementUrn, annotationText, annotationType) %>"
         },
         "codelistOrderByParam": {
           "name":"orderBy",
@@ -141,7 +144,7 @@ public String queryDescriptionWithParams(String queryDescription, String validOp
             "name":"query",
             "in":"query",
             "type":"string",
-            "description":"<%= queryDescriptionWithParams(queryDescription, validOperators, messagesBundle, id,urn,name,parent,description,descriptionSource,acronym,extendsUrn,relatedConceptUrn,conceptSchemeUrn,conceptSchemeType,conceptSchemeStatisticalOperationUrn, conceptSchemeLatest) %>"
+            "description":"<%= queryDescriptionWithParams(queryDescription, validOperators, messagesBundle, id,urn,name,parent,description,descriptionSource,acronym,extendsUrn,relatedConceptUrn,conceptSchemeUrn,conceptSchemeName,conceptSchemeType,conceptSchemeStatisticalOperationUrn, conceptSchemeLatest) %>"
         },
         "conceptOrderByParam": {
           "name":"orderBy",
@@ -286,7 +289,7 @@ public String queryDescriptionWithParams(String queryDescription, String validOp
           "in":"query",
           "type":"string",
           "description":"<%= orderByDescription %><br><%=validFieldIdAux %><%= criteriosDeOrden %><br><%=exampleOrderBy %>"
-        },
+        }
         
     }
 },

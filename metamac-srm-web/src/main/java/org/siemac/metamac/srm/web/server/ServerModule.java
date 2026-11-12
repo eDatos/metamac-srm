@@ -153,6 +153,7 @@ import org.siemac.metamac.srm.web.server.handlers.dsd.SaveDescriptorForDsdAction
 import org.siemac.metamac.srm.web.server.handlers.dsd.SaveDsdActionHandler;
 import org.siemac.metamac.srm.web.server.handlers.dsd.SaveMultipleComponentsForDsdActionHandler;
 import org.siemac.metamac.srm.web.server.handlers.dsd.UpdateDsdProcStatusActionHandlder;
+import org.siemac.metamac.srm.web.server.handlers.dsd.UpdateDsdsProcStatusActionHandler;
 import org.siemac.metamac.srm.web.server.handlers.dsd.VersionDsdActionHandler;
 import org.siemac.metamac.srm.web.server.handlers.master.DeleteAnnotationTypesActionHandler;
 import org.siemac.metamac.srm.web.server.handlers.master.GetAnnotationTypesActionHandler;
@@ -330,6 +331,7 @@ import org.siemac.metamac.srm.web.shared.dsd.SaveDescriptorForDsdAction;
 import org.siemac.metamac.srm.web.shared.dsd.SaveDsdAction;
 import org.siemac.metamac.srm.web.shared.dsd.SaveMultipleComponentsForDsdAction;
 import org.siemac.metamac.srm.web.shared.dsd.UpdateDsdProcStatusAction;
+import org.siemac.metamac.srm.web.shared.dsd.UpdateDsdsProcStatusAction;
 import org.siemac.metamac.srm.web.shared.dsd.VersionDsdAction;
 import org.siemac.metamac.srm.web.shared.master.DeleteAnnotationTypesAction;
 import org.siemac.metamac.srm.web.shared.master.GetAnnotationTypesAction;
@@ -397,6 +399,7 @@ public class ServerModule extends HandlerModule {
         bindHandler(DeleteDescriptorListForDsdAction.class, DeleteDescriptorListForDsdActionHandler.class);
         bindHandler(ExportSDMXResourceAction.class, ExportSDMXResourceActionHandler.class);
         bindHandler(UpdateDsdProcStatusAction.class, UpdateDsdProcStatusActionHandlder.class);
+        bindHandler(UpdateDsdsProcStatusAction.class, UpdateDsdsProcStatusActionHandler.class);
         bindHandler(VersionDsdAction.class, VersionDsdActionHandler.class);
         bindHandler(GetDsdVersionsAction.class, GetDsdVersionsActionHandler.class);
         bindHandler(CancelDsdValidityAction.class, CancelDsdValidityActionHandler.class);

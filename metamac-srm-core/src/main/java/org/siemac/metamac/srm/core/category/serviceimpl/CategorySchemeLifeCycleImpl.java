@@ -221,6 +221,11 @@ public class CategorySchemeLifeCycleImpl extends LifeCycleImpl {
         }
 
         @Override
+        public Boolean canBeUsedAsDsdComponentRepresentation() {
+            return Boolean.FALSE;
+        }
+
+        @Override
         public Object mergeTemporal(ServiceContext ctx, Object srmResourceVersion) throws MetamacException {
             CategorySchemeVersionMetamac categorySchemeVersionMetamac = (CategorySchemeVersionMetamac) srmResourceVersion;
             if (VersionUtil.isTemporalVersion(categorySchemeVersionMetamac.getMaintainableArtefact().getVersionLogic())) {

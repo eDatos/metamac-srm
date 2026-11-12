@@ -3,7 +3,6 @@ package org.siemac.metamac.srm.web.concept.view;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 import static org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.siemac.metamac.srm.core.concept.dto.ConceptSchemeMetamacBasicDto;
@@ -12,6 +11,7 @@ import org.siemac.metamac.srm.web.client.constants.SrmWebConstants;
 import org.siemac.metamac.srm.web.client.enums.ExportDetailEnum;
 import org.siemac.metamac.srm.web.client.enums.ExportReferencesEnum;
 import org.siemac.metamac.srm.web.client.utils.ResourceFieldUtils;
+import org.siemac.metamac.srm.web.client.view.LifeCycleBaseListViewImpl;
 import org.siemac.metamac.srm.web.client.widgets.VersionableResourcePaginatedCheckListGrid;
 import org.siemac.metamac.srm.web.concept.model.ds.ConceptSchemeDS;
 import org.siemac.metamac.srm.web.concept.model.record.ConceptSchemeRecord;
@@ -32,19 +32,16 @@ import org.siemac.metamac.web.common.client.widgets.actions.PaginatedAction;
 
 import com.google.gwt.user.client.ui.Widget;
 import com.google.inject.Inject;
-import com.gwtplatform.mvp.client.ViewWithUiHandlers;
 import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.grid.ListGridRecord;
 import com.smartgwt.client.widgets.grid.events.RecordClickEvent;
 import com.smartgwt.client.widgets.grid.events.RecordClickHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionChangedHandler;
-import com.smartgwt.client.widgets.grid.events.SelectionEvent;
 import com.smartgwt.client.widgets.layout.VLayout;
 import com.smartgwt.client.widgets.toolbar.ToolStrip;
 import com.smartgwt.client.widgets.toolbar.ToolStripButton;
 
-public class ConceptSchemeListViewImpl extends ViewWithUiHandlers<ConceptSchemeListUiHandlers> implements ConceptSchemeListPresenter.ConceptSchemeListView {
+public class ConceptSchemeListViewImpl extends LifeCycleBaseListViewImpl<ConceptSchemeListUiHandlers> implements ConceptSchemeListPresenter.ConceptSchemeListView {
 
     private VLayout                                   panel;
 
@@ -91,7 +88,7 @@ public class ConceptSchemeListViewImpl extends ViewWithUiHandlers<ConceptSchemeL
         newButton.setVisible(ConceptsClientSecurityUtils.canCreateConceptScheme());
 
         deleteButton = new ToolStripButton(getConstants().actionDelete(), RESOURCE.deleteListGrid().getURL());
-        deleteButton.setVisible(false);
+        registerSelectionDependentButton(deleteButton);
         deleteButton.addClickHandler(new ClickHandler() {
 
             @Override
@@ -101,12 +98,12 @@ public class ConceptSchemeListViewImpl extends ViewWithUiHandlers<ConceptSchemeL
         });
 
         exportButton = new ToolStripButton(MetamacSrmWeb.getConstants().actionExportSdmxMl(), org.siemac.metamac.web.common.client.resources.GlobalResources.RESOURCE.exportResource().getURL());
-        exportButton.setVisible(false);
+        registerSelectionDependentButton(exportButton);
         exportButton.addClickHandler(new ClickHandler() {
 
             @Override
             public void onClick(ClickEvent event) {
-                List<String> urns = getUrnsFromSelectedConceptSchemes();
+                List<String> urns = getSelectedUrns(conceptSchemesList.getListGrid());
                 if (!urns.isEmpty()) {
                     showExportationWindow(urns);
                 }
@@ -124,12 +121,12 @@ public class ConceptSchemeListViewImpl extends ViewWithUiHandlers<ConceptSchemeL
         });
 
         cancelValidityButton = new ToolStripButton(getConstants().lifeCycleCancelValidity(), GlobalResources.RESOURCE.disable().getURL());
-        cancelValidityButton.setVisible(false);
+        registerSelectionDependentButton(cancelValidityButton);
         cancelValidityButton.addClickHandler(new ClickHandler() {
 
             @Override
             public void onClick(ClickEvent event) {
-                getUiHandlers().cancelValidity(getUrnsFromSelectedConceptSchemes());
+                getUiHandlers().cancelValidity(getSelectedUrns(conceptSchemesList.getListGrid()));
             }
         });
 
@@ -153,22 +150,7 @@ public class ConceptSchemeListViewImpl extends ViewWithUiHandlers<ConceptSchemeL
         });
         conceptSchemesList.getListGrid().setDataSource(new ConceptSchemeDS());
         conceptSchemesList.getListGrid().setUseAllDataSourceFields(false);
-        conceptSchemesList.getListGrid().addSelectionChangedHandler(new SelectionChangedHandler() {
-
-            @Override
-            public void onSelectionChanged(SelectionEvent event) {
-                if (conceptSchemesList.getListGrid().getSelectedRecords().length > 0) {
-                    // Show delete button
-                    showListGridDeleteButton(conceptSchemesList.getListGrid().getSelectedRecords());
-                    // Show cancel validity button
-                    showListGridCancelValidityDeleteButton(conceptSchemesList.getListGrid().getSelectedRecords());
-                    // Show export button
-                    showListGridExportButton(conceptSchemesList.getListGrid().getSelectedRecords());
-                } else {
-                    hideSelectionDependentButtons();
-                }
-            }
-        });
+        conceptSchemesList.getListGrid().addSelectionChangedHandler(createSelectionChangedHandler(conceptSchemesList.getListGrid()));
 
         conceptSchemesList.getListGrid().addRecordClickHandler(new RecordClickHandler() {
 
@@ -190,7 +172,7 @@ public class ConceptSchemeListViewImpl extends ViewWithUiHandlers<ConceptSchemeL
 
             @Override
             public void onClick(ClickEvent event) {
-                getUiHandlers().deleteConceptSchemes(getUrnsFromSelectedConceptSchemes());
+                getUiHandlers().deleteConceptSchemes(getSelectedUrns(conceptSchemesList.getListGrid()));
                 deleteConfirmationWindow.hide();
             }
         });
@@ -221,15 +203,6 @@ public class ConceptSchemeListViewImpl extends ViewWithUiHandlers<ConceptSchemeL
             records[index++] = ConceptsRecordUtils.getConceptSchemeRecord(scheme);
         }
         conceptSchemesList.getListGrid().setData(records);
-    }
-
-    public List<String> getUrnsFromSelectedConceptSchemes() {
-        List<String> urns = new ArrayList<String>();
-        for (ListGridRecord record : conceptSchemesList.getListGrid().getSelectedRecords()) {
-            ConceptSchemeRecord schemeRecord = (ConceptSchemeRecord) record;
-            urns.add(schemeRecord.getUrn());
-        }
-        return urns;
     }
 
     @Override
@@ -279,56 +252,34 @@ public class ConceptSchemeListViewImpl extends ViewWithUiHandlers<ConceptSchemeL
         return searchSectionStack.getConceptSchemeWebCriteria();
     }
 
-    private void showListGridDeleteButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesCanBeDeleted = true;
-        for (ListGridRecord record : records) {
-            ConceptSchemeMetamacBasicDto conceptSchemeMetamacDto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
-            if (!ConceptsClientSecurityUtils.canDeleteConceptScheme(conceptSchemeMetamacDto.getLifeCycle().getProcStatus(), conceptSchemeMetamacDto.getType(),
-                    CommonUtils.getRelatedOperationCode(conceptSchemeMetamacDto))) {
-                allSelectedSchemesCanBeDeleted = false;
-                break;
-            }
-        }
-        if (allSelectedSchemesCanBeDeleted) {
-            deleteButton.show();
-        } else {
-            deleteButton.hide();
-        }
-    }
+    @Override
+    protected void updateSelectionDependentButtonsVisibility(ListGridRecord[] records) {
+        showButtonIfAllRecordsMatch(deleteButton, records, new RecordPredicate() {
 
-    private void showListGridCancelValidityDeleteButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesValidityCanBeCanceled = true;
-        for (ListGridRecord record : records) {
-            ConceptSchemeMetamacBasicDto conceptSchemeMetamacDto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
-            if (!ConceptsClientSecurityUtils.canCancelConceptSchemeValidity(conceptSchemeMetamacDto)) {
-                allSelectedSchemesValidityCanBeCanceled = false;
+            @Override
+            public boolean matches(ListGridRecord record) {
+                ConceptSchemeMetamacBasicDto conceptSchemeMetamacDto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
+                return ConceptsClientSecurityUtils.canDeleteConceptScheme(conceptSchemeMetamacDto.getLifeCycle().getProcStatus(), conceptSchemeMetamacDto.getType(), CommonUtils.getRelatedOperationCode(conceptSchemeMetamacDto));
             }
-        }
-        if (allSelectedSchemesValidityCanBeCanceled) {
-            cancelValidityButton.show();
-        } else {
-            cancelValidityButton.hide();
-        }
-    }
+        });
 
-    private void showListGridExportButton(ListGridRecord[] records) {
-        boolean allSelectedSchemesCanBeExported = true;
-        for (ListGridRecord record : records) {
-            ConceptSchemeMetamacBasicDto conceptSchemeMetamacDto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
-            if (!ConceptsClientSecurityUtils.canExportConceptScheme(conceptSchemeMetamacDto.getVersionLogic())) {
-                allSelectedSchemesCanBeExported = false;
+        // Do not show cancel validity button if the concept scheme is not published externally or if its validity has been canceled previously
+        showButtonIfAllRecordsMatch(cancelValidityButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                ConceptSchemeMetamacBasicDto conceptSchemeMetamacDto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
+                return ConceptsClientSecurityUtils.canCancelConceptSchemeValidity(conceptSchemeMetamacDto);
             }
-        }
-        if (allSelectedSchemesCanBeExported) {
-            exportButton.show();
-        } else {
-            exportButton.hide();
-        }
-    }
+        });
 
-    private void hideSelectionDependentButtons() {
-        deleteButton.hide();
-        cancelValidityButton.hide();
-        exportButton.hide();
+        showButtonIfAllRecordsMatch(exportButton, records, new RecordPredicate() {
+
+            @Override
+            public boolean matches(ListGridRecord record) {
+                ConceptSchemeMetamacBasicDto conceptSchemeMetamacDto = ((ConceptSchemeRecord) record).getConceptSchemeBasicDto();
+                return ConceptsClientSecurityUtils.canExportConceptScheme(conceptSchemeMetamacDto.getVersionLogic());
+            }
+        });
     }
 }

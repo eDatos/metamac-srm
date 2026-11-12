@@ -8,10 +8,15 @@
 
 *Se deberá realizar primero la actualización de la versión 1.0.0 a la 2.0.0 y luego desde la 2.0.0 a la 3.0.0*
 
-## 8.20.0 a 8.20.1-SNAPSHOT
+## 8.21.0 a 8.21.1-SNAPSHOT
 *Atención especial IBESTAT:** Hay una petición de cambio de datos. Por tanto, hay scripts que **SÓLO se ejecutarán en IBESTAT**:
 
-- 1. Ejecutar sólo en IBESTAT los scripts de la carpeta [etc/changes-from-release/8.20.0/db/srm/postgresql/ibestat]
+- 1. Ejecutar sólo en IBESTAT los scripts de la carpeta [etc/changes-from-release/8.21.0/db/srm/postgresql/ibestat]
+
+## 8.20.0 a 8.21.0
+* Se han realizado cambios en la base de datos PostgreSQL, por ello se proveen una serie de scripts SQL para adaptarse a la nueva versión.
+  * Dejar para el final la ejecución de scripts de migración de la carpeta [etc/changes-from-release/8.20.0/db/srm/postgresql/] 
+
 
 ## 8.19.0 a 8.20.0
   * Para que CKAN disponga de `visualizerHtmlLink` también para los recursos ya publicados, hay  que relanzar el job `ResendPublishedResourcesKafkaMessageJob`, que reenvía el mensaje kafka de la última versión publicada de todos los recursos del SRM:

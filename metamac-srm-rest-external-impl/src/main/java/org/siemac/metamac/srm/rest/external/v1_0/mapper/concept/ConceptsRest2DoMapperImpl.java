@@ -119,6 +119,8 @@ public class ConceptsRest2DoMapperImpl extends BaseRest2DoMapperV10Impl implemen
                     return buildSculptorPropertyCriteriaDisjunctionForUrnProperty(propertyRestriction, ConceptMetamacProperties.relatedConcepts().nameableArtefact());
                 case CONCEPT_SCHEME_URN:
                     return buildSculptorPropertyCriteriaDisjunctionForUrnProperty(propertyRestriction, ConceptMetamacProperties.itemSchemeVersion().maintainableArtefact());
+                case CONCEPT_SCHEME_NAME:
+                    return buildSculptorPropertyCriteria(ConceptMetamacProperties.itemSchemeVersion().maintainableArtefact().name().texts().label(), PropertyTypeEnum.STRING, propertyRestriction);
                 case CONCEPT_SCHEME_TYPE:
                     return buildSculptorPropertyCriteria(new LeafProperty<ConceptMetamac>(ConceptMetamacProperties.itemSchemeVersion().getName(),
                             ConceptSchemeVersionMetamacProperties.type().getName(), false, ConceptMetamac.class), PropertyTypeEnum.CONCEPT_SCHEME_TYPE, propertyRestriction);

@@ -254,6 +254,11 @@ public class CodelistLifeCycleImpl extends LifeCycleImpl {
         }
 
         @Override
+        public Boolean canBeUsedAsDsdComponentRepresentation() {
+            return Boolean.TRUE;
+        }
+
+        @Override
         public Object mergeTemporal(ServiceContext ctx, Object srmResourceVersion) throws MetamacException {
             CodelistVersionMetamac codelistVersionMetamac = (CodelistVersionMetamac) srmResourceVersion;
             if (VersionUtil.isTemporalVersion(codelistVersionMetamac.getMaintainableArtefact().getVersionLogic())) {

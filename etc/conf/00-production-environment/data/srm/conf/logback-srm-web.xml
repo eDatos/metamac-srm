@@ -28,6 +28,9 @@
     <!-- Uncomment to show SQL -->
     <!-- <logger name="org.hibernate.SQL" level="DEBUG" /> -->
 
+    <!-- Avoid logging warning Narrowing proxy to ... - this operation breaks == (EDATOS-5654) -->
+    <logger name="org.hibernate.engine.StatefulPersistenceContext.ProxyWarnLog" level="ERROR" />
+
     <root level="INFO">
         <appender-ref ref="STDOUT" />
         <appender-ref ref="FILE" />

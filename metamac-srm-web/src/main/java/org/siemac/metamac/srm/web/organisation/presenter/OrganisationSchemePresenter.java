@@ -1,9 +1,9 @@
 package org.siemac.metamac.srm.web.organisation.presenter;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
-import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getCoreMessages;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getMessages;
 
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -207,16 +207,16 @@ public class OrganisationSchemePresenter extends Presenter<OrganisationSchemePre
         // Set title depending on organisation scheme
         switch (type) {
             case AGENCY_SCHEME:
-                SetTitleEvent.fire(this, getCoreMessages().organisationSchemeTypeEnumAGENCY_SCHEME());
+                SetTitleEvent.fire(this, SrmEnumMessages.getName(SrmEnumMessages.ORGANISATION_SCHEME_TYPE_ENUM_PREFIX, OrganisationSchemeTypeEnum.AGENCY_SCHEME));
                 break;
             case ORGANISATION_UNIT_SCHEME:
-                SetTitleEvent.fire(this, getCoreMessages().organisationSchemeTypeEnumORGANISATION_UNIT_SCHEME());
+                SetTitleEvent.fire(this, SrmEnumMessages.getName(SrmEnumMessages.ORGANISATION_SCHEME_TYPE_ENUM_PREFIX, OrganisationSchemeTypeEnum.ORGANISATION_UNIT_SCHEME));
                 break;
             case DATA_PROVIDER_SCHEME:
-                SetTitleEvent.fire(this, getCoreMessages().organisationSchemeTypeEnumDATA_PROVIDER_SCHEME());
+                SetTitleEvent.fire(this, SrmEnumMessages.getName(SrmEnumMessages.ORGANISATION_SCHEME_TYPE_ENUM_PREFIX, OrganisationSchemeTypeEnum.DATA_PROVIDER_SCHEME));
                 break;
             case DATA_CONSUMER_SCHEME:
-                SetTitleEvent.fire(this, getCoreMessages().organisationSchemeTypeEnumDATA_CONSUMER_SCHEME());
+                SetTitleEvent.fire(this, SrmEnumMessages.getName(SrmEnumMessages.ORGANISATION_SCHEME_TYPE_ENUM_PREFIX, OrganisationSchemeTypeEnum.DATA_CONSUMER_SCHEME));
                 break;
             default:
                 break;

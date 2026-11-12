@@ -1,9 +1,10 @@
 package org.siemac.metamac.srm.web.dsd.view;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
-import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getCoreMessages;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getMessages;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -846,7 +847,7 @@ public class DsdDimensionsTabViewImpl extends ViewWithUiHandlers<DsdDimensionsTa
         if (dimensionComponentDto.getLocalRepresentation() != null) {
             if (RepresentationTypeEnum.ENUMERATION.equals(dimensionComponentDto.getLocalRepresentation().getRepresentationType())) {
 
-                form.getItem(DimensionDS.REPRESENTATION_TYPE).setValue(getCoreMessages().representationTypeEnumENUMERATION());
+                form.getItem(DimensionDS.REPRESENTATION_TYPE).setValue(SrmEnumMessages.getName(SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX, RepresentationTypeEnum.ENUMERATION));
 
                 if (RelatedResourceTypeEnum.CODELIST.equals(dimensionComponentDto.getLocalRepresentation().getEnumeration().getType())) {
 
@@ -873,7 +874,7 @@ public class DsdDimensionsTabViewImpl extends ViewWithUiHandlers<DsdDimensionsTa
 
                 // TEXT FORMAT (FACET)
 
-                form.getItem(DimensionDS.REPRESENTATION_TYPE).setValue(getCoreMessages().representationTypeEnumTEXT_FORMAT());
+                form.getItem(DimensionDS.REPRESENTATION_TYPE).setValue(SrmEnumMessages.getName(SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX, RepresentationTypeEnum.TEXT_FORMAT));
                 FacetDto facetDto = dimensionComponentDto.getLocalRepresentation().getTextFormat();
                 facetForm.setFacet(facetDto);
                 facetForm.show();
@@ -949,7 +950,7 @@ public class DsdDimensionsTabViewImpl extends ViewWithUiHandlers<DsdDimensionsTa
                 // TEXT FORMAT (FACET)
 
                 editionForm.setValue(DimensionDS.REPRESENTATION_TYPE, RepresentationTypeEnum.TEXT_FORMAT.toString());
-                editionForm.setValue(DimensionDS.REPRESENTATION_TYPE_VIEW, getCoreMessages().representationTypeEnumTEXT_FORMAT());
+                editionForm.setValue(DimensionDS.REPRESENTATION_TYPE_VIEW, SrmEnumMessages.getName(SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX, RepresentationTypeEnum.TEXT_FORMAT));
 
                 FacetDto facetDto = dimensionComponentDto.getLocalRepresentation().getTextFormat();
                 facetEditionForm.setFacet(facetDto);
@@ -965,7 +966,7 @@ public class DsdDimensionsTabViewImpl extends ViewWithUiHandlers<DsdDimensionsTa
 
     private void setEnumeratedRepresentationTypeInEditionForm() {
         editionForm.setValue(DimensionDS.REPRESENTATION_TYPE, RepresentationTypeEnum.ENUMERATION.toString());
-        editionForm.setValue(DimensionDS.REPRESENTATION_TYPE_VIEW, getCoreMessages().representationTypeEnumENUMERATION());
+        editionForm.setValue(DimensionDS.REPRESENTATION_TYPE_VIEW, SrmEnumMessages.getName(SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX, RepresentationTypeEnum.ENUMERATION));
     }
 
     private void setConceptSchemeEnumerationRepresentationInEditionForm(RelatedResourceDto relatedResourceDto) {
@@ -1063,8 +1064,8 @@ public class DsdDimensionsTabViewImpl extends ViewWithUiHandlers<DsdDimensionsTa
     }
 
     private CustomSelectItem createRepresentationTypeItem(String name, String title) {
-        final CustomSelectItem representationTypeItem = new CustomSelectItem(name, title);
-        representationTypeItem.setValueMap(org.siemac.metamac.srm.web.client.utils.CommonUtils.getTypeRepresentationEnumHashMap());
+        final I18nSelectItem representationTypeItem = new I18nSelectItem(name, title, RepresentationTypeEnum.values(), SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX);
+        representationTypeItem.setAllowEmptyValue(true);
         representationTypeItem.setRedrawOnChange(true);
         representationTypeItem.addChangedHandler(new ChangedHandler() {
 

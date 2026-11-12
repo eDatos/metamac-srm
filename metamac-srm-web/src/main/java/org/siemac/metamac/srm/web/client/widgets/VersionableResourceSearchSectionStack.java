@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.client.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.Date;
 
 import org.siemac.metamac.core.common.util.shared.StringUtils;
@@ -17,7 +19,6 @@ import org.siemac.metamac.web.common.client.widgets.form.fields.CustomCheckboxIt
 import org.siemac.metamac.web.common.client.widgets.form.fields.CustomDateItem;
 
 import com.smartgwt.client.widgets.form.fields.FormItem;
-import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.form.fields.TextItem;
 import com.smartgwt.client.widgets.form.fields.events.ClickEvent;
 import com.smartgwt.client.widgets.form.fields.events.ClickHandler;
@@ -44,8 +45,8 @@ public abstract class VersionableResourceSearchSectionStack extends BaseAdvanced
         TextItem name = new TextItem(VersionableResourceDS.NAME, getConstants().nameableArtefactName());
         TextItem urn = new TextItem(VersionableResourceDS.URN, getConstants().identifiableArtefactUrn());
         TextItem description = new TextItem(VersionableResourceDS.DESCRIPTION, getConstants().nameableArtefactDescription());
-        SelectItem procStatus = new SelectItem(VersionableResourceDS.PROC_STATUS, getConstants().lifeCycleProcStatus());
-        procStatus.setValueMap(CommonUtils.getProcStatusHashMap());
+        I18nSelectItem procStatus = new I18nSelectItem(VersionableResourceDS.PROC_STATUS, getConstants().lifeCycleProcStatus(), ProcStatusEnum.values(), SrmEnumMessages.PROC_STATUS_ENUM_PREFIX, false);
+        procStatus.setAllowEmptyValue(true);
         CustomDateItem internalPublicationDate = new CustomDateItem(VersionableResourceDS.INTERNAL_PUBLICATION_DATE, getConstants().lifeCycleInternalPublicationDate());
         TextItem internalPublicationUser = new TextItem(VersionableResourceDS.INTERNAL_PUBLICATION_USER, getConstants().lifeCycleInternalPublicationUser());
         CustomDateItem externalPublicationDate = new CustomDateItem(VersionableResourceDS.EXTERNAL_PUBLICATION_DATE, getConstants().lifeCycleExternalPublicationDate());

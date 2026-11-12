@@ -1,8 +1,8 @@
 package org.siemac.metamac.srm.web.concept.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
-import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getCoreMessages;
 
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.srm.core.concept.dto.QuantityDto;
 import org.siemac.metamac.srm.web.client.widgets.RelatedResourceLinkItem;
 import org.siemac.metamac.srm.web.concept.enums.QuantityIndexBaseTypeEnum;
@@ -88,11 +88,11 @@ public class ViewQuantityForm extends BaseQuantityForm {
         if (quantityDto != null) {
             setValue(ConceptDS.QUANTITY_TYPE, quantityDto.getQuantityType() != null ? quantityDto.getQuantityType().toString() : "");
             setValue(ConceptDS.QUANTITY_TYPE_TEXT,
-                    quantityDto.getQuantityType() != null ? getCoreMessages().getString(getCoreMessages().quantityTypeEnum() + quantityDto.getQuantityType().toString()) : "");
+                    quantityDto.getQuantityType() != null ? SrmEnumMessages.getName(SrmEnumMessages.QUANTITY_TYPE_ENUM_PREFIX, quantityDto.getQuantityType()) : "");
             setRelatedResourceDtoValue(ConceptDS.QUANTITY_UNIT, quantityDto.getUnitCode());
             setValue(ConceptDS.QUANTITY_UNIT_SYMBOL_POSITION,
                     quantityDto.getUnitSymbolPosition() != null
-                            ? getCoreMessages().getString(getCoreMessages().quantityUnitSymbolPositionEnum() + quantityDto.getUnitSymbolPosition().toString())
+                            ? SrmEnumMessages.getName(SrmEnumMessages.QUANTITY_UNIT_SYMBOL_POSITION_ENUM_PREFIX, quantityDto.getUnitSymbolPosition())
                             : "");
             setRelatedResourceDtoValue(ConceptDS.QUANTITY_UNIT_MULTIPLIER, quantityDto.getUnitMultiplier());
             setValue(ConceptDS.QUANTITY_SIGNIFICANT_DIGITS, quantityDto.getSignificantDigits() != null ? quantityDto.getSignificantDigits().toString() : "");

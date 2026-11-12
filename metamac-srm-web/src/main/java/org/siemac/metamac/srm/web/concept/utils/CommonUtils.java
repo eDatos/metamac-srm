@@ -2,6 +2,7 @@ package org.siemac.metamac.srm.web.concept.utils;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,42 +36,12 @@ public class CommonUtils {
         return hashMap;
     }
 
-    public static LinkedHashMap<String, String> getConceptSchemeTypeHashMap() {
-        LinkedHashMap<String, String> conceptSchemeTypeHashMap = new LinkedHashMap<String, String>();
-        conceptSchemeTypeHashMap.put(new String(), new String());
-        for (ConceptSchemeTypeEnum c : ConceptSchemeTypeEnum.values()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().conceptSchemeTypeEnum() + c.getName());
-            conceptSchemeTypeHashMap.put(c.toString(), value);
-        }
-        return conceptSchemeTypeHashMap;
-    }
-
     public static String getConceptSchemeTypeName(ConceptSchemeTypeEnum conceptSchemeTypeEnum) {
-        return conceptSchemeTypeEnum != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().conceptSchemeTypeEnum() + conceptSchemeTypeEnum.name()) : null;
-    }
-
-    public static LinkedHashMap<String, String> getConceptRoleHashMap() {
-        LinkedHashMap<String, String> conceptRoleHashMap = new LinkedHashMap<String, String>();
-        conceptRoleHashMap.put(new String(), new String());
-        for (ConceptRoleEnum c : ConceptRoleEnum.values()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().conceptRoleEnum() + c.getName());
-            conceptRoleHashMap.put(c.toString(), value);
-        }
-        return conceptRoleHashMap;
+        return conceptSchemeTypeEnum != null ? SrmEnumMessages.getName(SrmEnumMessages.CONCEPT_SCHEME_TYPE_ENUM_PREFIX, conceptSchemeTypeEnum) : null;
     }
 
     public static String getConceptRoleName(ConceptRoleEnum conceptRoleEnum) {
-        return conceptRoleEnum != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().conceptRoleEnum() + conceptRoleEnum.name()) : null;
-    }
-
-    public static LinkedHashMap<String, String> getConceptFacetValueTypeHashMap() {
-        LinkedHashMap<String, String> conceptFacetValueTypeHashMap = new LinkedHashMap<String, String>();
-        conceptFacetValueTypeHashMap.put(new String(), new String());
-        for (FacetValueTypeEnum f : FacetFormUtils.getConceptFacetValueTypeEnums()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().facetValueTypeEnum() + f.getName());
-            conceptFacetValueTypeHashMap.put(f.toString(), value);
-        }
-        return conceptFacetValueTypeHashMap;
+        return conceptRoleEnum != null ? SrmEnumMessages.getName(SrmEnumMessages.CONCEPT_ROLE_ENUM_PREFIX, conceptRoleEnum) : null;
     }
 
     public static String getRelatedOperationCode(ConceptSchemeMetamacDto conceptSchemeMetamacDto) {
@@ -82,17 +53,7 @@ public class CommonUtils {
     }
 
     public static String getQuantityTypeName(QuantityTypeEnum quantityType) {
-        return quantityType != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().quantityTypeEnum() + quantityType.name()) : null;
-    }
-
-    public static LinkedHashMap<String, String> getQuantityTypeHashMap() {
-        LinkedHashMap<String, String> quantityTypeHashMap = new LinkedHashMap<String, String>();
-        quantityTypeHashMap.put(new String(), new String());
-        for (QuantityTypeEnum c : QuantityTypeEnum.values()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().quantityTypeEnum() + c.getName());
-            quantityTypeHashMap.put(c.toString(), value);
-        }
-        return quantityTypeHashMap;
+        return quantityType != null ? SrmEnumMessages.getName(SrmEnumMessages.QUANTITY_TYPE_ENUM_PREFIX, quantityType) : null;
     }
 
     public static LinkedHashMap<String, String> getResourceTypeThatCanBeEnumeratedRepresentationForConcept() {

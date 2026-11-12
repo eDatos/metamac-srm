@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.organisation.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.core.common.dto.InternationalStringDto;
 import org.siemac.metamac.srm.core.organisation.dto.OrganisationSchemeMetamacDto;
 import org.siemac.metamac.srm.web.client.utils.SemanticIdentifiersUtils;
@@ -12,7 +14,6 @@ import org.siemac.metamac.web.common.client.utils.InternationalStringUtils;
 import org.siemac.metamac.web.common.client.widgets.CustomWindow;
 import org.siemac.metamac.web.common.client.widgets.form.CustomDynamicForm;
 import org.siemac.metamac.web.common.client.widgets.form.fields.CustomButtonItem;
-import org.siemac.metamac.web.common.client.widgets.form.fields.RequiredSelectItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.RequiredTextItem;
 
 import com.arte.statistic.sdmx.v2_1.domain.enume.organisation.domain.OrganisationSchemeTypeEnum;
@@ -34,8 +35,8 @@ public class NewOrganisationSchemeWindow extends CustomWindow {
         super(title);
         setAutoSize(true);
 
-        RequiredSelectItem typeItem = new RequiredSelectItem(OrganisationSchemeDS.TYPE, getConstants().organisationSchemeType());
-        typeItem.setValueMap(CommonUtils.getOrganisationSchemeTypeHashMap());
+        I18nSelectItem typeItem = new I18nSelectItem(OrganisationSchemeDS.TYPE, getConstants().organisationSchemeType(), OrganisationSchemeTypeEnum.values(), SrmEnumMessages.ORGANISATION_SCHEME_TYPE_ENUM_PREFIX);
+        typeItem.setRequired(true);
         typeItem.setWidth(FORM_ITEM_CUSTOM_WIDTH);
         typeItem.addChangedHandler(new ChangedHandler() {
 

@@ -1,5 +1,6 @@
 package org.siemac.metamac.srm.web.code.utils;
 
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,32 +31,12 @@ public class CommonUtils {
     private static String variableWorldUrn;
     private static String variableElementWorldUrn;
 
-    public static LinkedHashMap<String, String> getAccessTypeHashMap() {
-        LinkedHashMap<String, String> accessTypeHashMap = new LinkedHashMap<String, String>();
-        accessTypeHashMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (AccessTypeEnum a : AccessTypeEnum.values()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().accessTypeEnum() + a.getName());
-            accessTypeHashMap.put(a.name(), value);
-        }
-        return accessTypeHashMap;
-    }
-
     public static String getAccessTypeName(AccessTypeEnum accessTypeEnum) {
-        return accessTypeEnum != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().accessTypeEnum() + accessTypeEnum.name()) : null;
-    }
-
-    public static LinkedHashMap<String, String> getNormalizationTypeHashMap() {
-        LinkedHashMap<String, String> normalizationTypeHashMap = new LinkedHashMap<String, String>();
-        normalizationTypeHashMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (NormalizationTypeEnum a : NormalizationTypeEnum.values()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().normalizationTypeEnum() + a.getName());
-            normalizationTypeHashMap.put(a.name(), value);
-        }
-        return normalizationTypeHashMap;
+        return accessTypeEnum != null ? SrmEnumMessages.getName(SrmEnumMessages.ACCESS_TYPE_ENUM_PREFIX, accessTypeEnum) : null;
     }
 
     public static String getNormalizationTypeName(NormalizationTypeEnum normalizationTypeEnum) {
-        return normalizationTypeEnum != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().normalizationTypeEnum() + normalizationTypeEnum.name()) : null;
+        return normalizationTypeEnum != null ? SrmEnumMessages.getName(SrmEnumMessages.NORMALIZATION_TYPE_ENUM_PREFIX, normalizationTypeEnum) : null;
     }
 
     public static List<String> getUrnsFromSelectedCodelists(ListGridRecord[] records) {
@@ -125,21 +106,12 @@ public class CommonUtils {
         return hashMap;
     }
 
-    public static LinkedHashMap<String, String> getVariableElementShapeTypeHashMap() {
-        LinkedHashMap<String, String> hashMap = new LinkedHashMap<String, String>();
-        hashMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (VariableElementShapeTypeEnum value : VariableElementShapeTypeEnum.values()) {
-            hashMap.put(value.name(), getVariableElementShapeTypeName(value));
-        }
-        return hashMap;
-    }
-
     public static String getVariableElementShapeTypeName(VariableElementShapeTypeEnum variableElementShapeType) {
-        return variableElementShapeType != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().variableElementShapeTypeEnum() + variableElementShapeType.name()) : null;
+        return variableElementShapeType != null ? SrmEnumMessages.getName(SrmEnumMessages.VARIABLE_ELEMENT_SHAPE_TYPE_ENUM_PREFIX, variableElementShapeType) : null;
     }
 
     public static String getVariableElementOperationTypeName(VariableElementOperationTypeEnum operationTypeEnum) {
-        return operationTypeEnum != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().variableElementOperationTypeEnum() + operationTypeEnum.name()) : null;
+        return operationTypeEnum != null ? SrmEnumMessages.getName(SrmEnumMessages.VARIABLE_ELEMENT_OPERATION_TYPE_ENUM_PREFIX, operationTypeEnum) : null;
     }
 
     public static String getDefaultCodelistOrderUrn(CodelistMetamacDto codelistMetamacDto) {

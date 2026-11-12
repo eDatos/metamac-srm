@@ -4,20 +4,20 @@ import org.siemac.metamac.core.common.util.shared.BooleanUtils;
 import org.siemac.metamac.srm.web.client.MetamacSrmWeb;
 import org.siemac.metamac.srm.web.client.model.ds.RepresentationDS;
 import org.siemac.metamac.srm.web.client.utils.FacetFormUtils;
-import org.siemac.metamac.srm.web.dsd.utils.CommonUtils;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.web.common.client.utils.SDMXCommonWebValidatorsV2_1;
 import org.siemac.metamac.web.common.client.utils.XsdDataTypesValidators;
 import org.siemac.metamac.web.common.client.widgets.form.GroupDynamicForm;
 import org.siemac.metamac.web.common.client.widgets.form.fields.BooleanSelectItem;
 import org.siemac.metamac.web.common.client.widgets.form.fields.CustomTextItem;
-import org.siemac.metamac.web.common.client.widgets.form.fields.RequiredSelectItem;
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
 
 import com.arte.statistic.sdmx.v2_1.domain.dto.srm.FacetDto;
 import com.arte.statistic.sdmx.v2_1.domain.enume.srm.domain.FacetValueTypeEnum;
 
 public class BaseFacetForm extends GroupDynamicForm {
 
-    protected RequiredSelectItem textType;
+    protected I18nSelectItem     textType;
     protected BooleanSelectItem  isSequence;
     protected CustomTextItem     minLength;
     protected CustomTextItem     maxLength;
@@ -37,8 +37,10 @@ public class BaseFacetForm extends GroupDynamicForm {
     public BaseFacetForm() {
         super(MetamacSrmWeb.getConstants().representationNonNumerated());
 
-        textType = new RequiredSelectItem(FacetFormUtils.TEXT_TYPE_FIELD_NAME, MetamacSrmWeb.getConstants().representationFacetTextType());
-        textType.setValueMap(CommonUtils.getDsdFacetValueTypeHashMap());
+        textType = new I18nSelectItem(FacetFormUtils.TEXT_TYPE_FIELD_NAME, MetamacSrmWeb.getConstants().representationFacetTextType(),
+                FacetFormUtils.getDsdFacetValueTypeEnums().toArray(new FacetValueTypeEnum[0]), SrmEnumMessages.FACET_VALUE_TYPE_ENUM_PREFIX);
+        textType.setRequired(true);
+        textType.setAllowEmptyValue(true);
         textType.setRedrawOnChange(true);
         textType.setWidth(205);
 
@@ -143,7 +145,7 @@ public class BaseFacetForm extends GroupDynamicForm {
         return facetDto;
     }
 
-    public RequiredSelectItem getTextType() {
+    public I18nSelectItem getTextType() {
         return textType;
     }
 

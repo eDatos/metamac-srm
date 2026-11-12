@@ -1,6 +1,6 @@
 package org.siemac.metamac.srm.web.concept.widgets;
 
-import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getCoreMessages;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 
 import java.util.LinkedHashMap;
 
@@ -55,7 +55,7 @@ public class BaseQuantityForm extends GroupDynamicForm {
     protected String getIndexBaseType(QuantityDto quantityDto) {
         QuantityIndexBaseTypeEnum basetype = getIndexBaseTypeEnum(quantityDto);
         if (basetype != null) {
-            return MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().quantityIndexBaseTypeEnum() + basetype.getName());
+            return SrmEnumMessages.getName(SrmEnumMessages.QUANTITY_INDEX_BASE_TYPE_ENUM_PREFIX, basetype);
         }
         return "";
     }
@@ -63,7 +63,7 @@ public class BaseQuantityForm extends GroupDynamicForm {
     protected LinkedHashMap<String, String> getQuantityIndexBaseTypeValueMap() {
         LinkedHashMap<String, String> valueMap = new LinkedHashMap<String, String>();
         for (QuantityIndexBaseTypeEnum type : QuantityIndexBaseTypeEnum.values()) {
-            valueMap.put(type.toString(), getCoreMessages().getString(getCoreMessages().quantityIndexBaseTypeEnum() + type.getName()));
+            valueMap.put(type.toString(), SrmEnumMessages.getName(SrmEnumMessages.QUANTITY_INDEX_BASE_TYPE_ENUM_PREFIX, type));
         }
         return valueMap;
     }
@@ -71,7 +71,7 @@ public class BaseQuantityForm extends GroupDynamicForm {
     protected LinkedHashMap<String, String> getQuantityUnitSymbolValueMap() {
         LinkedHashMap<String, String> valueMap = new LinkedHashMap<String, String>();
         for (QuantityUnitSymbolPositionEnum position : QuantityUnitSymbolPositionEnum.values()) {
-            valueMap.put(position.toString(), getCoreMessages().getString(getCoreMessages().quantityUnitSymbolPositionEnum() + position.getName()));
+            valueMap.put(position.toString(), SrmEnumMessages.getName(SrmEnumMessages.QUANTITY_UNIT_SYMBOL_POSITION_ENUM_PREFIX, position));
         }
         return valueMap;
     }

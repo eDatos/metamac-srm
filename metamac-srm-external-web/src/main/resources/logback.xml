@@ -20,6 +20,9 @@
     <!-- Avoid logging warning Unable to proxy method ... -->
     <logger name="org.springframework.aop.framework.Cglib2AopProxy" level="ERROR"/>
 
+    <!-- Avoid logging warning Narrowing proxy to ... - this operation breaks == (EDATOS-5654) -->
+    <logger name="org.hibernate.engine.StatefulPersistenceContext.ProxyWarnLog" level="ERROR"/>
+
     <logger name="metamc-srm" level="INFO">
         <appender-ref ref="STDOUT"/>
     </logger>

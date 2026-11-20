@@ -1,6 +1,6 @@
 package org.siemac.metamac.srm.web.organisation.utils;
 
-import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getCoreMessages;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 
 import java.util.LinkedHashMap;
 
@@ -18,29 +18,12 @@ public class CommonUtils {
     // HASH MAPS
     //
 
-    public static LinkedHashMap<String, String> getOrganisationSchemeTypeHashMap() {
-        LinkedHashMap<String, String> organisationSchemeTypeHashMap = new LinkedHashMap<String, String>();
-        for (OrganisationSchemeTypeEnum type : OrganisationSchemeTypeEnum.values()) {
-            organisationSchemeTypeHashMap.put(type.name(), getOrganisationSchemeTypeName(type));
-        }
-        return organisationSchemeTypeHashMap;
-    }
-
     public static String getOrganisationSchemeTypeName(OrganisationSchemeTypeEnum type) {
-        return type != null ? getCoreMessages().getString(getCoreMessages().organisationSchemeTypeEnum() + type.name()) : null;
-    }
-
-    public static LinkedHashMap<String, String> getOrganisationTypeHashMap() {
-        LinkedHashMap<String, String> organisationTypeHashMap = new LinkedHashMap<String, String>();
-        organisationTypeHashMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (OrganisationTypeEnum type : OrganisationTypeEnum.values()) {
-            organisationTypeHashMap.put(type.name(), getOrganisationTypeName(type));
-        }
-        return organisationTypeHashMap;
+        return type != null ? SrmEnumMessages.getName(SrmEnumMessages.ORGANISATION_SCHEME_TYPE_ENUM_PREFIX, type) : null;
     }
 
     public static String getOrganisationTypeName(OrganisationTypeEnum type) {
-        return type != null ? getCoreMessages().getString(getCoreMessages().organisationTypeEnum() + type.name()) : null;
+        return type != null ? SrmEnumMessages.getName(SrmEnumMessages.ORGANISATION_TYPE_ENUM_PREFIX, type) : null;
     }
 
     //

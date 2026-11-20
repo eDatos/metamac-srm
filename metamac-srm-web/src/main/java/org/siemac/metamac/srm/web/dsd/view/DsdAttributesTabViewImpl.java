@@ -1,9 +1,10 @@
 package org.siemac.metamac.srm.web.dsd.view;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
-import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getCoreMessages;
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getMessages;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -370,8 +371,9 @@ public class DsdAttributesTabViewImpl extends ViewWithUiHandlers<DsdAttributesTa
 
         // USAGE STATUS
 
-        RequiredSelectItem usageStatusItem = new RequiredSelectItem(DataAttributeDS.USAGE_STATUS, getConstants().dsdAttributeUsageStatus());
-        usageStatusItem.setValueMap(CommonUtils.getUsageStatusHashMap());
+        I18nSelectItem usageStatusItem = new I18nSelectItem(DataAttributeDS.USAGE_STATUS, getConstants().dsdAttributeUsageStatus(), UsageStatus.values(), SrmEnumMessages.USAGE_STATUS_PREFIX);
+        usageStatusItem.setRequired(true);
+        usageStatusItem.setAllowEmptyValue(true);
         usageStatusItem.setShowIfCondition(getUsageStatusFormItemIfFunction());
 
         ViewTextItem staticUsageStatusItem = new ViewTextItem(DataAttributeDS.USAGE_STATUS_VIEW, getConstants().dsdAttributeUsageStatus());
@@ -395,8 +397,9 @@ public class DsdAttributesTabViewImpl extends ViewWithUiHandlers<DsdAttributesTa
 
         // RELATED TO
 
-        final RequiredSelectItem relatedTo = new RequiredSelectItem(DataAttributeDS.RELATED_TO, getConstants().dsdAttributeRelatedWith());
-        relatedTo.setValueMap(CommonUtils.getTypeRelationshipHashMap());
+        final I18nSelectItem relatedTo = new I18nSelectItem(DataAttributeDS.RELATED_TO, getConstants().dsdAttributeRelatedWith(), TypeRelathionship.values(), SrmEnumMessages.TYPE_RELATIONSHIP_PREFIX);
+        relatedTo.setRequired(true);
+        relatedTo.setAllowEmptyValue(true);
         relatedTo.setShowIfCondition(getRelatedToFormItemIfFunction());
         relatedTo.setValidateOnChange(true);
         relatedTo.addChangedHandler(new ChangedHandler() {
@@ -725,7 +728,7 @@ public class DsdAttributesTabViewImpl extends ViewWithUiHandlers<DsdAttributesTa
         if (dataAttributeDto.getLocalRepresentation() != null) {
             if (RepresentationTypeEnum.ENUMERATION.equals(dataAttributeDto.getLocalRepresentation().getRepresentationType())) {
 
-                form.setValue(DataAttributeDS.REPRESENTATION_TYPE, MetamacSrmWeb.getCoreMessages().representationTypeEnumENUMERATION());
+                form.setValue(DataAttributeDS.REPRESENTATION_TYPE, SrmEnumMessages.getName(SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX, RepresentationTypeEnum.ENUMERATION));
 
                 if (RelatedResourceTypeEnum.CODELIST.equals(dataAttributeDto.getLocalRepresentation().getEnumeration().getType())) {
 
@@ -752,7 +755,7 @@ public class DsdAttributesTabViewImpl extends ViewWithUiHandlers<DsdAttributesTa
 
                 // FACET
 
-                form.setValue(DataAttributeDS.REPRESENTATION_TYPE, MetamacSrmWeb.getCoreMessages().representationTypeEnumTEXT_FORMAT());
+                form.setValue(DataAttributeDS.REPRESENTATION_TYPE, SrmEnumMessages.getName(SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX, RepresentationTypeEnum.TEXT_FORMAT));
                 // Only one facet in a Representation
                 FacetDto facetDto = dataAttributeDto.getLocalRepresentation().getTextFormat();
                 facetForm.setFacet(facetDto);
@@ -861,7 +864,7 @@ public class DsdAttributesTabViewImpl extends ViewWithUiHandlers<DsdAttributesTa
                 // FACET
 
                 editionForm.setValue(DataAttributeDS.REPRESENTATION_TYPE, RepresentationTypeEnum.TEXT_FORMAT.toString());
-                editionForm.setValue(DataAttributeDS.REPRESENTATION_TYPE_VIEW, MetamacSrmWeb.getCoreMessages().representationTypeEnumTEXT_FORMAT());
+                editionForm.setValue(DataAttributeDS.REPRESENTATION_TYPE_VIEW, SrmEnumMessages.getName(SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX, RepresentationTypeEnum.TEXT_FORMAT));
 
                 // Only one facet in a Representation
                 FacetDto facetDto = dataAttributeDto.getLocalRepresentation().getTextFormat();
@@ -895,7 +898,7 @@ public class DsdAttributesTabViewImpl extends ViewWithUiHandlers<DsdAttributesTa
 
     private void setEnumeratedRepresentationTypeInEditionForm() {
         editionForm.setValue(DataAttributeDS.REPRESENTATION_TYPE, RepresentationTypeEnum.ENUMERATION.toString());
-        editionForm.setValue(DataAttributeDS.REPRESENTATION_TYPE_VIEW, getCoreMessages().representationTypeEnumENUMERATION());
+        editionForm.setValue(DataAttributeDS.REPRESENTATION_TYPE_VIEW, SrmEnumMessages.getName(SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX, RepresentationTypeEnum.ENUMERATION));
     }
 
     private void setConceptSchemeEnumerationRepresentationInEditionForm(RelatedResourceDto relatedResourceDto) {
@@ -1101,8 +1104,8 @@ public class DsdAttributesTabViewImpl extends ViewWithUiHandlers<DsdAttributesTa
     //
 
     private CustomSelectItem createSpecialAttributeTypeItem(String name, String title) {
-        CustomSelectItem item = new CustomSelectItem(DataAttributeDS.SPECIAL_ATTRIBUTE_TYPE, getConstants().dsdAttributeType());
-        item.setValueMap(CommonUtils.getDataAttributeTypeHashMap());
+        I18nSelectItem item = new I18nSelectItem(DataAttributeDS.SPECIAL_ATTRIBUTE_TYPE, getConstants().dsdAttributeType(), SpecialAttributeTypeEnum.values(), SrmEnumMessages.SPECIAL_ATTRIBUTE_TYPE_ENUM_PREFIX);
+        item.setAllowEmptyValue(true);
         item.addChangedHandler(new ChangedHandler() {
 
             @Override
@@ -1127,8 +1130,8 @@ public class DsdAttributesTabViewImpl extends ViewWithUiHandlers<DsdAttributesTa
     }
 
     private CustomSelectItem createRepresentationTypeItem(String name, String title) {
-        final CustomSelectItem representationTypeItem = new CustomSelectItem(name, title);
-        representationTypeItem.setValueMap(org.siemac.metamac.srm.web.client.utils.CommonUtils.getTypeRepresentationEnumHashMap());
+        final I18nSelectItem representationTypeItem = new I18nSelectItem(name, title, RepresentationTypeEnum.values(), SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX);
+        representationTypeItem.setAllowEmptyValue(true);
         representationTypeItem.setRedrawOnChange(true);
         // Show FacetForm if RepresentationTypeEnum = NON_NUMERATED
         representationTypeItem.addChangedHandler(new ChangedHandler() {

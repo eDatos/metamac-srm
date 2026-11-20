@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.code.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
 import org.siemac.metamac.core.common.util.shared.StringUtils;
 import org.siemac.metamac.srm.core.code.enume.domain.AccessTypeEnum;
 import org.siemac.metamac.srm.core.code.enume.domain.NormalizationTypeEnum;
@@ -27,7 +29,6 @@ import org.siemac.metamac.web.common.shared.criteria.MetamacWebCriteria;
 import com.arte.statistic.sdmx.v2_1.domain.dto.common.RelatedResourceDto;
 import com.smartgwt.client.types.SelectionStyle;
 import com.smartgwt.client.widgets.form.fields.FormItem;
-import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.form.fields.events.FormItemClickHandler;
 import com.smartgwt.client.widgets.form.fields.events.FormItemIconClickEvent;
 
@@ -46,8 +47,8 @@ public class CodelistSearchSectionStack extends VersionableResourceSearchSection
 
     @Override
     protected void setFormItemsInAdvancedSearchForm(FormItem[] advancedSearchFormItems) {
-        SelectItem accessType = new SelectItem(CodelistDS.ACCESS_TYPE, getConstants().codelistAccessType());
-        accessType.setValueMap(CommonUtils.getAccessTypeHashMap());
+        I18nSelectItem accessType = new I18nSelectItem(CodelistDS.ACCESS_TYPE, getConstants().codelistAccessType(), AccessTypeEnum.values(), SrmEnumMessages.ACCESS_TYPE_ENUM_PREFIX, false);
+        accessType.setAllowEmptyValue(true);
 
         // Variable filter
         SearchRelatedResourceLinkItem variableItem = createVariableItem(CodelistDS.VARIABLE, getConstants().variable());
@@ -58,8 +59,8 @@ public class CodelistSearchSectionStack extends VersionableResourceSearchSection
         // Variable family filter
         SearchRelatedResourceLinkItem variableFamilyItem = createVariableFamiliesItem(CodelistDS.VARIABLE_FAMILY, getConstants().variableFamily());
 
-        SelectItem normalizationType = new SelectItem(CodelistDS.NORMALIZATION_TYPE, getConstants().codelistNormalizationType());
-        normalizationType.setValueMap(CommonUtils.getNormalizationTypeHashMap());
+        I18nSelectItem normalizationType = new I18nSelectItem(CodelistDS.NORMALIZATION_TYPE, getConstants().codelistNormalizationType(), NormalizationTypeEnum.values(), SrmEnumMessages.NORMALIZATION_TYPE_ENUM_PREFIX, false);
+        normalizationType.setAllowEmptyValue(true);
         
         // Add replaceTo and accessType items to advanvedSearchForm (before the save button in the advancedSearchFormItems)
         FormItem[] codelistFields = new FormItem[advancedSearchFormItems.length + 5];

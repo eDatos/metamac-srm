@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.organisation.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.core.common.util.shared.StringUtils;
 import org.siemac.metamac.srm.web.client.constants.SrmWebConstants;
 import org.siemac.metamac.srm.web.client.widgets.ItemSearchSectionStack;
@@ -12,7 +14,6 @@ import org.siemac.metamac.srm.web.shared.criteria.OrganisationWebCriteria;
 
 import com.arte.statistic.sdmx.v2_1.domain.enume.organisation.domain.OrganisationTypeEnum;
 import com.smartgwt.client.widgets.form.fields.FormItem;
-import com.smartgwt.client.widgets.form.fields.SelectItem;
 
 public class OrganisationSearchSectionStack extends ItemSearchSectionStack {
 
@@ -28,8 +29,8 @@ public class OrganisationSearchSectionStack extends ItemSearchSectionStack {
 
     @Override
     protected void setFormItemsInAdvancedSearchForm(FormItem[] advancedSearchFormItems) {
-        SelectItem organisationType = new SelectItem(OrganisationDS.TYPE, getConstants().organisationType());
-        organisationType.setValueMap(CommonUtils.getOrganisationTypeHashMap());
+        I18nSelectItem organisationType = new I18nSelectItem(OrganisationDS.TYPE, getConstants().organisationType(), OrganisationTypeEnum.values(), SrmEnumMessages.ORGANISATION_TYPE_ENUM_PREFIX, false);
+        organisationType.setAllowEmptyValue(true);
 
         // Add replaceTo and accessType items to advanvedSearchForm (before the save button in the advancedSearchFormItems)
         FormItem[] organisationFields = new FormItem[advancedSearchFormItems.length + 1];

@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.concept.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.core.common.util.shared.StringUtils;
 import org.siemac.metamac.srm.core.concept.enume.domain.ConceptSchemeTypeEnum;
 import org.siemac.metamac.srm.web.client.constants.SrmWebConstants;
@@ -12,7 +14,6 @@ import org.siemac.metamac.srm.web.concept.view.handlers.ConceptsUiHandlers;
 import org.siemac.metamac.srm.web.shared.criteria.ConceptWebCriteria;
 
 import com.smartgwt.client.widgets.form.fields.FormItem;
-import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.form.fields.TextItem;
 
 public class ConceptSearchSectionStack extends ItemSearchSectionStack {
@@ -31,8 +32,8 @@ public class ConceptSearchSectionStack extends ItemSearchSectionStack {
     protected void setFormItemsInAdvancedSearchForm(FormItem[] advancedSearchFormItems) {
         TextItem acronym = new TextItem(ConceptDS.ACRONYM, getConstants().conceptAcronym());
         TextItem descriptionSource = new TextItem(ConceptDS.DESCRIPTION_SOURCE, getConstants().conceptDescriptionSource());
-        SelectItem conceptSchemeType = new SelectItem(ConceptDS.CONCEPT_SCHEME_TYPE, getConstants().conceptConceptSchemeType());
-        conceptSchemeType.setValueMap(CommonUtils.getConceptSchemeTypeHashMap());
+        I18nSelectItem conceptSchemeType = new I18nSelectItem(ConceptDS.CONCEPT_SCHEME_TYPE, getConstants().conceptConceptSchemeType(), ConceptSchemeTypeEnum.values(), SrmEnumMessages.CONCEPT_SCHEME_TYPE_ENUM_PREFIX, false);
+        conceptSchemeType.setAllowEmptyValue(true);
 
         // Add replaceTo and accessType items to advanvedSearchForm (before the save button in the advancedSearchFormItems)
         FormItem[] conceptFields = new FormItem[advancedSearchFormItems.length + 3];

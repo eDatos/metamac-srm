@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.concept.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.List;
 
 import org.siemac.metamac.core.common.util.shared.StringUtils;
@@ -46,8 +48,8 @@ public class QuantityForm extends BaseQuantityForm {
     public QuantityForm(String groupTitle) {
         super(groupTitle);
 
-        CustomSelectItem type = new CustomSelectItem(ConceptDS.QUANTITY_TYPE, getConstants().conceptQuantityType());
-        type.setValueMap(CommonUtils.getQuantityTypeHashMap());
+        I18nSelectItem type = new I18nSelectItem(ConceptDS.QUANTITY_TYPE, getConstants().conceptQuantityType(), QuantityTypeEnum.values(), SrmEnumMessages.QUANTITY_TYPE_ENUM_PREFIX);
+        type.setAllowEmptyValue(true);
         type.addChangedHandler(new ChangedHandler() {
 
             @Override

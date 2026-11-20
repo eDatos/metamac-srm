@@ -1,6 +1,6 @@
 package org.siemac.metamac.srm.web.client.utils;
 
-import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getCoreMessages;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 
 import java.util.LinkedHashMap;
 
@@ -36,65 +36,16 @@ public class CommonUtils {
 
     // EXPORT
 
-    public static LinkedHashMap<String, String> getStructureParameterDetailTypeHashMap() {
-        LinkedHashMap<String, String> typeMap = new LinkedHashMap<String, String>();
-        typeMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (ExportDetailEnum type : ExportDetailEnum.values()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().structureParameterDetailEnum() + type.name());
-            typeMap.put(type.name(), value);
-        }
-        return typeMap;
-    }
-
-    public static LinkedHashMap<String, String> getStructureParameterReferencesTypeHashMap() {
-        LinkedHashMap<String, String> typeMap = new LinkedHashMap<String, String>();
-        typeMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (ExportReferencesEnum type : ExportReferencesEnum.values()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().structureParameterReferencesEnum() + type.name());
-            typeMap.put(type.name(), value);
-        }
-        return typeMap;
-    }
-
     // LIFE CYCLE
 
-    public static LinkedHashMap<String, String> getProcStatusHashMap() {
-        LinkedHashMap<String, String> procStatusHashMap = new LinkedHashMap<String, String>();
-        procStatusHashMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (ProcStatusEnum p : ProcStatusEnum.values()) {
-            procStatusHashMap.put(p.name(), getProcStatusName(p));
-        }
-        return procStatusHashMap;
-    }
-
     public static String getProcStatusName(ProcStatusEnum procStatus) {
-        return procStatus != null ? getCoreMessages().getString(getCoreMessages().procStatusEnum() + procStatus.getName()) : null;
-    }
-
-    public static LinkedHashMap<String, String> getVersionTypeHashMap() {
-        LinkedHashMap<String, String> versionTypeHashMap = new LinkedHashMap<String, String>();
-        versionTypeHashMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (VersionTypeEnum v : VersionTypeEnum.values()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().versionTypeEnum() + v.getName());
-            versionTypeHashMap.put(v.toString(), value);
-        }
-        return versionTypeHashMap;
+        return procStatus != null ? SrmEnumMessages.getName(SrmEnumMessages.PROC_STATUS_ENUM_PREFIX, procStatus) : null;
     }
 
     // REPRESENTATION
 
-    public static LinkedHashMap<String, String> getTypeRepresentationEnumHashMap() {
-        LinkedHashMap<String, String> typeRepresentationHashMap = new LinkedHashMap<String, String>();
-        typeRepresentationHashMap.put(StringUtils.EMPTY, StringUtils.EMPTY);
-        for (RepresentationTypeEnum r : RepresentationTypeEnum.values()) {
-            String value = MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().representationTypeEnum() + r.getName());
-            typeRepresentationHashMap.put(r.toString(), value);
-        }
-        return typeRepresentationHashMap;
-    }
-
     public static String getTypeRepresentationName(RepresentationTypeEnum typeRepresentationEnum) {
-        return typeRepresentationEnum != null ? MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().representationTypeEnum() + typeRepresentationEnum.name()) : null;
+        return typeRepresentationEnum != null ? SrmEnumMessages.getName(SrmEnumMessages.REPRESENTATION_TYPE_ENUM_PREFIX, typeRepresentationEnum) : null;
     }
 
     // VALIDATION UTILS

@@ -2,6 +2,8 @@ package org.siemac.metamac.srm.web.client.widgets;
 
 import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
+import org.siemac.metamac.web.common.client.widgets.form.fields.I18nSelectItem;
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import org.siemac.metamac.core.common.enume.domain.VersionTypeEnum;
 import org.siemac.metamac.srm.web.client.utils.CommonUtils;
 import org.siemac.metamac.web.common.client.MetamacWebCommon;
@@ -11,7 +13,6 @@ import org.siemac.metamac.web.common.client.widgets.form.CustomDynamicForm;
 import org.siemac.metamac.web.common.client.widgets.form.fields.CustomButtonItem;
 
 import com.smartgwt.client.types.Alignment;
-import com.smartgwt.client.widgets.form.fields.SelectItem;
 import com.smartgwt.client.widgets.form.fields.events.HasClickHandlers;
 
 public class VersionWindow extends CustomWindow {
@@ -30,9 +31,9 @@ public class VersionWindow extends CustomWindow {
         informationLabel.setWidth100();
         informationLabel.setMargin(10);
 
-        SelectItem versionItem = new SelectItem(FIELD_VERSION, getConstants().lifeCycleVersionType());
+        I18nSelectItem versionItem = new I18nSelectItem(FIELD_VERSION, getConstants().lifeCycleVersionType(), VersionTypeEnum.values(), SrmEnumMessages.VERSION_TYPE_ENUM_PREFIX, false);
         versionItem.setRequired(true);
-        versionItem.setValueMap(CommonUtils.getVersionTypeHashMap());
+        versionItem.setAllowEmptyValue(true);
 
         CustomButtonItem acceptButtonItem = new CustomButtonItem(FIELD_ACCEPT, MetamacWebCommon.getConstants().accept());
 

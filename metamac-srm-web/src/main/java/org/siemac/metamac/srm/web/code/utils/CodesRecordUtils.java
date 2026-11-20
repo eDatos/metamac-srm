@@ -2,6 +2,7 @@ package org.siemac.metamac.srm.web.code.utils;
 
 import static org.siemac.metamac.web.common.client.utils.InternationalStringUtils.getLocalisedString;
 
+import org.siemac.metamac.srm.web.client.utils.SrmEnumMessages;
 import java.util.List;
 
 import org.siemac.metamac.core.common.util.shared.StringUtils;
@@ -42,7 +43,7 @@ public class CodesRecordUtils extends org.siemac.metamac.srm.web.client.utils.Re
         record.setVariable(codelistDto.getVariable());
         record.setCodelistBasicDto(codelistDto);
         record.setStreamMessageStatus(codelistDto.getStreamMessageStatus());
-        record.setNormalizationType(MetamacSrmWeb.getCoreMessages().getString(MetamacSrmWeb.getCoreMessages().normalizationTypeEnum() + codelistDto.getNormalizationType().getName()));
+        record.setNormalizationType(SrmEnumMessages.getName(SrmEnumMessages.NORMALIZATION_TYPE_ENUM_PREFIX, codelistDto.getNormalizationType()));
         return record;
     }
 

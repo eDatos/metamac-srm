@@ -8,7 +8,7 @@
 
 *Se deberá realizar primero la actualización de la versión 1.0.0 a la 2.0.0 y luego desde la 2.0.0 a la 3.0.0*
 
-## 8.21.0 a 8.21.1-SNAPSHOT
+## 8.21.0 a 8.22.0
 *Atención especial IBESTAT:** Hay una petición de cambio de datos. Por tanto, hay scripts que **SÓLO se ejecutarán en IBESTAT**:
 
 - 1. Ejecutar sólo en IBESTAT los scripts de la carpeta [etc/changes-from-release/8.21.0/db/srm/postgresql/ibestat]

@@ -289,7 +289,11 @@ public class CodelistLifeCycleImpl extends LifeCycleImpl {
         }
 
         private SendStreamMessageResult notifyPublicationInternal(CodelistVersionMetamac codelistMessage, Boolean afterCommit) {
-            if (AccessTypeEnum.PUBLIC.equals(codelistMessage.getAccessType())) {
+            boolean isPublic = AccessTypeEnum.PUBLIC.equals(codelistMessage.getAccessType());
+            boolean isRestrictedPublishedInternally = AccessTypeEnum.RESTRICTED.equals(codelistMessage.getAccessType())
+                    && ProcStatusEnum.INTERNALLY_PUBLISHED.equals(codelistMessage.getLifeCycleMetadata().getProcStatus());
+
+            if (isPublic || isRestrictedPublishedInternally) {
                 if (Boolean.TRUE.equals(afterCommit)) {
                     return streamMessagingService.sendMessageAfterCommit(codelistMessage, codelistStreamMessagingCallback);
                 }

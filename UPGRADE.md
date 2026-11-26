@@ -13,6 +13,12 @@
 
 - 1. Ejecutar sólo en IBESTAT los scripts de la carpeta [etc/changes-from-release/8.21.0/db/srm/postgresql/ibestat]
 
+**Atención, orden de despliegue (todas las instalaciones):** el campo `variable` del esquema Avro de las clasificaciones (`codelist.avsc`) ahora admite valores nulos, y las clasificaciones restringidas (incluidas las no normalizadas) se envían a Kafka al publicarse internamente. Un consumidor con el esquema anterior no puede leer un mensaje con `variable = null`.
+
+- Desplegar los tres consumidores antes que SRM: edatos-publisher, metamac-statistical-resources e indicators, todos con `metamac-srm-kafka` de la versión actual.
+- Desplegar SRM en último lugar.
+
+
 ## 8.20.0 a 8.21.0
 * Se han realizado cambios en la base de datos PostgreSQL, por ello se proveen una serie de scripts SQL para adaptarse a la nueva versión.
   * Dejar para el final la ejecución de scripts de migración de la carpeta [etc/changes-from-release/8.20.0/db/srm/postgresql/] 

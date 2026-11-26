@@ -97,9 +97,11 @@ import org.siemac.metamac.srm.core.common.service.utils.GeneratorUrnUtils;
 import org.siemac.metamac.srm.core.common.service.utils.SrmServiceUtils;
 import org.siemac.metamac.srm.core.constants.SrmConstants;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
+import org.siemac.metamac.srm.core.enume.domain.StreamMessageStatusEnum;
 import org.siemac.metamac.srm.core.organisation.domain.OrganisationMetamac;
 import org.siemac.metamac.srm.core.organisation.domain.OrganisationMetamacRepository;
 import org.siemac.metamac.srm.core.serviceimpl.result.ResourceVersionPublicationResult;
+import org.siemac.metamac.srm.core.serviceimpl.result.SendStreamMessageResult;
 import org.siemac.metamac.srm.core.task.serviceapi.TasksMetamacService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
@@ -1934,6 +1936,12 @@ public class CodesMetamacServiceTest extends SrmBaseTest implements CodesMetamac
         assertEquals(ProcStatusEnum.EXTERNALLY_PUBLISHED, codelistVersion.getLifeCycleMetadata().getProcStatus());
         assertFalse(codelistVersion.getMaintainableArtefact().getPublicLogic());
         assertFalse(codelistVersion.getMaintainableArtefact().getLatestPublic());
+        // A restricted codelist is never sent to Kafka when published externally
+        assertEquals(StreamMessageStatusEnum.WITHOUT_ACTION, codelistVersion.getStreamMessageStatus());
+
+        // The manual resend applies the same rule
+        SendStreamMessageResult resendResult = codesService.resendCodelist(ctx, codelistVersion);
+        assertEquals(StreamMessageStatusEnum.WITHOUT_ACTION, resendResult.getContent());
     }
 
     @Test
@@ -2018,7 +2026,7 @@ public class CodesMetamacServiceTest extends SrmBaseTest implements CodesMetamac
     @Override
     @Test
     public void testResendCodelist() throws Exception {
-        // NO TEST
+        // Sending needs a real Kafka broker. The not-sent case is covered in testPublishExternallyCodelistRestricted.
     }
 
     @Override
@@ -3383,6 +3391,33 @@ public class CodesMetamacServiceTest extends SrmBaseTest implements CodesMetamac
             assertEquals(variableElement2.getIdentifiableArtefact().getUrn(), code.getVariableElement().getIdentifiableArtefact().getUrn());
             assertNull(code.getShortName());
         }
+    }
+
+    @Test
+    public void testUpdateCodesVariableElementsCodelistWithoutVariable() throws Exception {
+        String codelistUrn = CODELIST_1_V2;
+        ServiceContext ctx = getServiceContextAdministrador();
+
+        // Force a NOT_STANDARDIZED codelist without variable, like a CL_NN
+        CodelistVersionMetamac codelistVersion = codesService.retrieveCodelistByUrn(ctx, codelistUrn);
+        codelistVersion.setNormalizationType(NormalizationTypeEnum.NOT_STANDARDIZED);
+        codelistVersion.setVariable(null);
+        itemSchemeRepository.save(codelistVersion);
+
+        CodeMetamac code1 = codesService.retrieveCodeByUrn(ctx, CODELIST_1_V2_CODE_1);
+        String variableElementUrnBefore = code1.getVariableElement() != null ? code1.getVariableElement().getIdentifiableArtefact().getUrn() : null;
+        VariableElement variableElement3 = codesService.retrieveVariableElementByUrn(ctx, VARIABLE_2_VARIABLE_ELEMENT_3);
+
+        Map<Long, Long> variableElementsIdByCodeId = new HashMap<Long, Long>();
+        variableElementsIdByCodeId.put(code1.getId(), variableElement3.getId());
+
+        SendStreamMessageResult result = codesService.updateCodesVariableElements(ctx, codelistUrn, variableElementsIdByCodeId);
+
+        assertNull(result);
+        // The code was not touched, since the codelist has no variable to assign elements from
+        CodeMetamac code = codesService.retrieveCodeByUrn(ctx, code1.getNameableArtefact().getUrn());
+        String variableElementUrnAfter = code.getVariableElement() != null ? code.getVariableElement().getIdentifiableArtefact().getUrn() : null;
+        assertEquals(variableElementUrnBefore, variableElementUrnAfter);
     }
 
     @Test

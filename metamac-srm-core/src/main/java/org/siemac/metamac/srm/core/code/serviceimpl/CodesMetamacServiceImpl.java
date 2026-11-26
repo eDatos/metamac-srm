@@ -504,7 +504,9 @@ public class CodesMetamacServiceImpl extends CodesMetamacServiceImplBase {
 
     @Override
     public SendStreamMessageResult resendCodelist(ServiceContext ctx, CodelistVersionMetamac codelistVersion) throws MetamacException {
-        return streamMessagingService.sendMessage(codelistVersion, codelistStreamMessagingCallback);
+        // Go through codelistLifeCycle.resendMessage (-> notifyPublicationInternal) instead of sending directly,
+        // so a RESTRICTED codelist only resends when it is INTERNALLY_PUBLISHED
+        return codelistLifeCycle.resendMessage(ctx, codelistVersion);
     }
 
     @Override
@@ -1837,6 +1839,10 @@ public class CodesMetamacServiceImpl extends CodesMetamacServiceImplBase {
         Variable variable = codelistVersion.getVariable();
         if (variable == null && NormalizationTypeEnum.STANDARDIZED.equals(codelistVersion.getNormalizationType())) {
             throw MetamacExceptionBuilder.builder().withExceptionItems(ServiceExceptionType.METADATA_REQUIRED).withMessageParameters(ServiceExceptionParameters.CODELIST_VARIABLE).build();
+        }
+        if (variable == null) {
+            // No variable assigned (e.g. a NOT_STANDARDIZED codelist): there are no variable elements to update
+            return null;
         }
         // Update all
         getCodeMetamacRepository().updateCodesVariableElements(variableElementsIdByCodeId, codelistVersion.getId(), variable.getId());

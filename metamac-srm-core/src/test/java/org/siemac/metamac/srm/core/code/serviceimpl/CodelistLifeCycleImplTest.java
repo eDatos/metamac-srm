@@ -87,4 +87,14 @@ public class CodelistLifeCycleImplTest {
         verify(streamMessagingService, never()).sendMessage(any(), any());
         assertEquals(StreamMessageStatusEnum.WITHOUT_ACTION, result.getContent());
     }
+
+    @Test
+    public void testResendMessage_publicDraft_isNotSent() throws Exception {
+        CodelistVersionMetamac codelistVersion = newCodelistVersion(AccessTypeEnum.PUBLIC, ProcStatusEnum.DRAFT);
+
+        ResourceVersionPublicationResult<?> result = codelistLifeCycle.resendMessage(null, codelistVersion);
+
+        verify(streamMessagingService, never()).sendMessage(any(), any());
+        assertEquals(StreamMessageStatusEnum.WITHOUT_ACTION, result.getContent());
+    }
 }

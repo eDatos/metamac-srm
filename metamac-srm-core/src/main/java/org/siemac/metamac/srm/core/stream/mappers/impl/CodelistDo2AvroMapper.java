@@ -2,6 +2,7 @@ package org.siemac.metamac.srm.core.stream.mappers.impl;
 
 import org.siemac.metamac.core.common.exception.MetamacException;
 import org.siemac.metamac.srm.core.code.domain.CodelistVersionMetamac;
+import org.siemac.metamac.srm.core.code.enume.domain.AccessTypeEnum;
 import org.siemac.metamac.srm.core.code.enume.domain.RelatedResourceSrmTypeEnum;
 import org.siemac.metamac.srm.core.conf.SrmConfiguration;
 import org.siemac.metamac.srm.core.stream.mappers.Do2AvroMapper;
@@ -42,6 +43,10 @@ public class CodelistDo2AvroMapper implements Do2AvroMapper<CodelistVersionMetam
         if (source == null) {
             return null;
         }
+        // The public visualizer does not show restricted codelists, so no link is sent for them
+        String visualizerHtmlLink = AccessTypeEnum.RESTRICTED.equals(source.getAccessType())
+                ? null
+                : HtmlLinkUtil.getCodelistVisualizerHtmlLink(source.getMaintainableArtefact(), null, RelatedResourceSrmTypeEnum.CODELIST, srmConfiguration.retrieveSrmVisualizerUrl());
         return CodelistAvro.newBuilder().setUuid(source.getUuid()).setName(internationalStringMapper.toAvro(source.getMaintainableArtefact().getName()))
                 .setShortName(internationalStringMapper.toAvro(source.getShortName())).setUrn(source.getMaintainableArtefact().getUrn()).setVersion(source.getVersion())
                 .setUriProvider(source.getMaintainableArtefact().getUriProvider()).setUrnProvider(source.getMaintainableArtefact().getUrnProvider())
@@ -52,6 +57,6 @@ public class CodelistDo2AvroMapper implements Do2AvroMapper<CodelistVersionMetam
                 .setProcStatus(procStatusMapper.toAvro(source.getLifeCycleMetadata().getProcStatus()))
                 .setCategorizations(categorisationMapper.toAvros(source.getMaintainableArtefact().getCategorisations())).setAccessType(accessTypeMapper.toAvro(source.getAccessType()))
                 .setIsRecommended(source.getIsRecommended()).setFamily(codelistFamilyMapper.toAvro(source.getFamily())).setVariable(variableMapper.toAvro(source.getVariable()))
-                .setVisualizerHtmlLink(HtmlLinkUtil.getCodelistVisualizerHtmlLink(source.getMaintainableArtefact(), null, RelatedResourceSrmTypeEnum.CODELIST, srmConfiguration.retrieveSrmVisualizerUrl())).build();
+                .setVisualizerHtmlLink(visualizerHtmlLink).build();
     }
 }

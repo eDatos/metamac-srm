@@ -240,10 +240,6 @@ public class CodesMetamacServiceImpl extends CodesMetamacServiceImplBase {
     private ItemSchemesCopyCallback                    codesCopyCallback;
 
     @Autowired
-    @Qualifier("codelistStreamMessagingCallback")
-    private CodelistStreamMessagingCallbackImpl        codelistStreamMessagingCallback;
-
-    @Autowired
     private StreamMessagingService                     streamMessagingService;
 
     @Autowired

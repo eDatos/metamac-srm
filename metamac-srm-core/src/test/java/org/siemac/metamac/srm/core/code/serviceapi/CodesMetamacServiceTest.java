@@ -1945,6 +1945,52 @@ public class CodesMetamacServiceTest extends SrmBaseTest implements CodesMetamac
     }
 
     @Test
+    public void testPublishInternallyCodelistRestricted() throws Exception {
+        String urn = CODELIST_6_V1;
+        ServiceContext ctx = getServiceContextAdministrador();
+
+        CodelistVersionMetamac codelistVersion = codesService.retrieveCodelistByUrn(ctx, urn);
+        assertEquals(ProcStatusEnum.DIFFUSION_VALIDATION, codelistVersion.getLifeCycleMetadata().getProcStatus());
+        codelistVersion.setAccessType(AccessTypeEnum.RESTRICTED);
+        itemSchemeRepository.save(codelistVersion);
+
+        // Publish internally
+        TaskInfo versioningResult = codesService.publishInternallyCodelist(ctx, urn, Boolean.FALSE, Boolean.FALSE);
+        codelistVersion = codesService.retrieveCodelistByUrn(ctx, versioningResult.getUrnResult());
+
+        // The message is registered to be sent after the commit (the test transaction is rolled back, so nothing reaches Kafka)
+        assertEquals(ProcStatusEnum.INTERNALLY_PUBLISHED, codelistVersion.getLifeCycleMetadata().getProcStatus());
+        assertEquals(StreamMessageStatusEnum.PENDING, codelistVersion.getStreamMessageStatus());
+    }
+
+    @Test
+    public void testPublishInternallyTemporalCodelistRestrictedPublishedExternally() throws Exception {
+        String urn = CODELIST_3_V1;
+        ServiceContext ctx = getServiceContextAdministrador();
+
+        CodelistVersionMetamac codelistVersion = codesService.retrieveCodelistByUrn(ctx, urn);
+        assertEquals(AccessTypeEnum.RESTRICTED, codelistVersion.getAccessType());
+        // save to avoid categorisations error
+        codelistVersion.getMaintainableArtefact().removeAllCategorisations();
+        itemSchemeRepository.save(codelistVersion);
+        codesService.publishExternallyCodelist(ctx, urn);
+
+        // Temporal version taken to internal publication: it is merged and published externally again
+        TaskInfo temporalResult = codesService.createTemporalCodelist(ctx, urn);
+        String temporalUrn = temporalResult.getUrnResult();
+        entityManager.flush();
+        entityManager.clear();
+        codesService.sendCodelistToProductionValidation(ctx, temporalUrn);
+        codesService.sendCodelistToDiffusionValidation(ctx, temporalUrn);
+        TaskInfo versioningResult = codesService.publishInternallyCodelist(ctx, temporalUrn, Boolean.FALSE, Boolean.FALSE);
+        codelistVersion = codesService.retrieveCodelistByUrn(ctx, versioningResult.getUrnResult());
+
+        assertEquals(urn, codelistVersion.getMaintainableArtefact().getUrn());
+        assertEquals(ProcStatusEnum.EXTERNALLY_PUBLISHED, codelistVersion.getLifeCycleMetadata().getProcStatus());
+        assertEquals(StreamMessageStatusEnum.WITHOUT_ACTION, codelistVersion.getStreamMessageStatus());
+    }
+
+    @Test
     public void testPublishExternallyCodelistErrorNotExists() throws Exception {
         String urn = NOT_EXISTS;
         try {
@@ -3391,6 +3437,32 @@ public class CodesMetamacServiceTest extends SrmBaseTest implements CodesMetamac
             assertEquals(variableElement2.getIdentifiableArtefact().getUrn(), code.getVariableElement().getIdentifiableArtefact().getUrn());
             assertNull(code.getShortName());
         }
+    }
+
+    @Test
+    public void testUpdateCodesVariableElementsRestrictedCodelistPublishedExternally() throws Exception {
+        String codelistUrn = CODELIST_1_V2;
+        ServiceContext ctx = getServiceContextAdministrador();
+
+        // Force a restricted codelist published externally
+        CodelistVersionMetamac codelistVersion = codesService.retrieveCodelistByUrn(ctx, codelistUrn);
+        codelistVersion.setAccessType(AccessTypeEnum.RESTRICTED);
+        codelistVersion.getLifeCycleMetadata().setProcStatus(ProcStatusEnum.EXTERNALLY_PUBLISHED);
+        itemSchemeRepository.save(codelistVersion);
+
+        CodeMetamac code1 = codesService.retrieveCodeByUrn(ctx, CODELIST_1_V2_CODE_1);
+        VariableElement variableElement3 = codesService.retrieveVariableElementByUrn(ctx, VARIABLE_2_VARIABLE_ELEMENT_3);
+
+        Map<Long, Long> variableElementsIdByCodeId = new HashMap<Long, Long>();
+        variableElementsIdByCodeId.put(code1.getId(), variableElement3.getId());
+
+        SendStreamMessageResult result = codesService.updateCodesVariableElements(ctx, codelistUrn, variableElementsIdByCodeId);
+
+        // The codes are updated, but the resend applies the rule and nothing is sent to Kafka
+        assertEquals(StreamMessageStatusEnum.WITHOUT_ACTION, result.getContent());
+        entityManager.clear();
+        CodeMetamac code = codesService.retrieveCodeByUrn(ctx, code1.getNameableArtefact().getUrn());
+        assertEquals(variableElement3.getIdentifiableArtefact().getUrn(), code.getVariableElement().getIdentifiableArtefact().getUrn());
     }
 
     @Test

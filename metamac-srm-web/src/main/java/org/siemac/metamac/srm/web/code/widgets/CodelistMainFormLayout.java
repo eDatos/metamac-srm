@@ -4,7 +4,7 @@ import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
 import org.siemac.metamac.srm.core.code.dto.CodelistMetamacDto;
 import org.siemac.metamac.srm.core.code.enume.domain.AccessTypeEnum;
-import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
+import org.siemac.metamac.srm.core.common.service.utils.shared.CodelistStreamMessageUtils;
 import org.siemac.metamac.srm.web.client.utils.CommonUtils;
 import org.siemac.metamac.srm.web.client.widgets.LifeCycleMainFormLayout;
 import org.siemac.metamac.srm.web.code.utils.CodesClientSecurityUtils;
@@ -144,8 +144,8 @@ public class CodelistMainFormLayout extends LifeCycleMainFormLayout {
 
 	@Override
 	protected void showLifeCycleReSendStreamMessage() {
-		// A restricted codelist published externally is never sent to Kafka, so the button would do nothing
-		if (AccessTypeEnum.RESTRICTED.equals(accessType) && ProcStatusEnum.EXTERNALLY_PUBLISHED.equals(procStatus)) {
+		// Same rule as the server: if the codelist cannot be sent to Kafka, the button would do nothing
+		if (!CodelistStreamMessageUtils.canSendCodelistStreamMessage(accessType, procStatus)) {
 			return;
 		}
 		if (CodesClientSecurityUtils.canResendCodelistStreamMessage(isTaskInBackground)) {

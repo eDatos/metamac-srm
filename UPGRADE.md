@@ -8,15 +8,16 @@
 
 *Se deberá realizar primero la actualización de la versión 1.0.0 a la 2.0.0 y luego desde la 2.0.0 a la 3.0.0*
 
-## 8.21.0 a 8.22.0
-*Atención especial IBESTAT:** Hay una petición de cambio de datos. Por tanto, hay scripts que **SÓLO se ejecutarán en IBESTAT**:
-
-- 1. Ejecutar sólo en IBESTAT los scripts de la carpeta [etc/changes-from-release/8.21.0/db/srm/postgresql/ibestat]
-
+## 8.22.0 a 8.22.1-SNAPSHOT
 **Atención, orden de despliegue (todas las instalaciones):** el campo `variable` del esquema Avro de las clasificaciones (`codelist.avsc`) ahora admite valores nulos, y las clasificaciones restringidas (incluidas las no normalizadas) se envían a Kafka al publicarse internamente. Un consumidor con el esquema anterior no puede leer un mensaje con `variable = null`.
 
 - Desplegar los tres consumidores antes que SRM: edatos-publisher, metamac-statistical-resources e indicators, todos con `metamac-srm-kafka` de la versión actual.
 - Desplegar SRM en último lugar.
+
+## 8.21.0 a 8.22.0
+*Atención especial IBESTAT:** Hay una petición de cambio de datos. Por tanto, hay scripts que **SÓLO se ejecutarán en IBESTAT**:
+
+- 1. Ejecutar sólo en IBESTAT los scripts de la carpeta [etc/changes-from-release/8.21.0/db/srm/postgresql/ibestat]
 
 
 ## 8.20.0 a 8.21.0

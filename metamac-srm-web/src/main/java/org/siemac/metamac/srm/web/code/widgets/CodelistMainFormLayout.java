@@ -4,6 +4,7 @@ import static org.siemac.metamac.srm.web.client.MetamacSrmWeb.getConstants;
 
 import org.siemac.metamac.srm.core.code.dto.CodelistMetamacDto;
 import org.siemac.metamac.srm.core.code.enume.domain.AccessTypeEnum;
+import org.siemac.metamac.srm.core.common.service.utils.shared.CodelistStreamMessageUtils;
 import org.siemac.metamac.srm.web.client.utils.CommonUtils;
 import org.siemac.metamac.srm.web.client.widgets.LifeCycleMainFormLayout;
 import org.siemac.metamac.srm.web.code.utils.CodesClientSecurityUtils;
@@ -18,7 +19,7 @@ public class CodelistMainFormLayout extends LifeCycleMainFormLayout {
 
 	private MainFormLayoutButton addCodelistToFamilyButton;
 
-	private AccessTypeEnum accesType;
+	private AccessTypeEnum accessType;
 
 	public CodelistMainFormLayout() {
 		// Add button to add the codelist to a family (when is published)
@@ -29,7 +30,7 @@ public class CodelistMainFormLayout extends LifeCycleMainFormLayout {
 	public void setCodelist(CodelistMetamacDto codelistMetamacDto) {
 		super.updatePublishSection(codelistMetamacDto.getLifeCycle().getProcStatus(), codelistMetamacDto);
 		this.isTaskInBackground = codelistMetamacDto.getIsTaskInBackground();
-		this.accesType = codelistMetamacDto.getAccessType();
+		this.accessType = codelistMetamacDto.getAccessType();
 		setCanEdit();
 		setCanDelete();
 	}
@@ -55,10 +56,6 @@ public class CodelistMainFormLayout extends LifeCycleMainFormLayout {
 		super.updateVisibility();
 		if (CommonUtils.isMaintainableArtefactPublished(procStatus)) {
 			showAddCodelistToFamilyButton();
-		}
-
-		if (AccessTypeEnum.RESTRICTED.equals(this.accesType)) {
-			hideLifeCycleReSendStreamMessage();
 		}
 	}
 
@@ -147,13 +144,13 @@ public class CodelistMainFormLayout extends LifeCycleMainFormLayout {
 
 	@Override
 	protected void showLifeCycleReSendStreamMessage() {
+		// Same rule as the server: if the codelist cannot be sent to Kafka, the button would do nothing
+		if (!CodelistStreamMessageUtils.canSendCodelistStreamMessage(accessType, procStatus)) {
+			return;
+		}
 		if (CodesClientSecurityUtils.canResendCodelistStreamMessage(isTaskInBackground)) {
 			lifeCycleReSendStreamMessage.show();
 		}
-	}
-
-	private void hideLifeCycleReSendStreamMessage() {
-		lifeCycleReSendStreamMessage.hide();
 	}
 
 	// @Override

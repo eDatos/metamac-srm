@@ -24,6 +24,7 @@ import org.siemac.metamac.srm.core.code.enume.domain.NormalizationTypeEnum;
 import org.siemac.metamac.srm.core.code.enume.domain.VariableTypeEnum;
 import org.siemac.metamac.srm.core.code.serviceapi.CodesMetamacService;
 import org.siemac.metamac.srm.core.common.LifeCycleImpl;
+import org.siemac.metamac.srm.core.common.service.utils.shared.CodelistStreamMessageUtils;
 import org.siemac.metamac.srm.core.common.error.ServiceExceptionParameters;
 import org.siemac.metamac.srm.core.common.error.ServiceExceptionType;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
@@ -289,13 +290,16 @@ public class CodelistLifeCycleImpl extends LifeCycleImpl {
         }
 
         private SendStreamMessageResult notifyPublicationInternal(CodelistVersionMetamac codelistMessage, Boolean afterCommit) {
-            if (AccessTypeEnum.PUBLIC.equals(codelistMessage.getAccessType())) {
+            // The resend action only checks the user role, so the rule also checks the state
+            if (CodelistStreamMessageUtils.canSendCodelistStreamMessage(codelistMessage.getAccessType(), codelistMessage.getLifeCycleMetadata().getProcStatus())) {
                 if (Boolean.TRUE.equals(afterCommit)) {
                     return streamMessagingService.sendMessageAfterCommit(codelistMessage, codelistStreamMessagingCallback);
                 }
                 return streamMessagingService.sendMessage(codelistMessage, codelistStreamMessagingCallback);
             }
 
+            // A restricted codelist is not sent when published externally. If its internal publication message
+            // was still PENDING/FAILED, it is overwritten here and that notice is lost
             SendStreamMessageResult streamMessageWithoutSend = new SendStreamMessageResult();
             streamMessageWithoutSend.setContent(StreamMessageStatusEnum.WITHOUT_ACTION);
             codelistMessage.setStreamMessageStatus(StreamMessageStatusEnum.WITHOUT_ACTION);

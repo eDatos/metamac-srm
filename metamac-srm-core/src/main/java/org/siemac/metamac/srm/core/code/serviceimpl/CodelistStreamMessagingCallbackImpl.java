@@ -9,6 +9,7 @@ import org.siemac.metamac.core.common.exception.MetamacException;
 import org.siemac.metamac.srm.core.code.domain.CodelistVersionMetamac;
 import org.siemac.metamac.srm.core.code.domain.CodelistVersionMetamacProperties;
 import org.siemac.metamac.srm.core.code.domain.CodelistVersionMetamacRepository;
+import org.siemac.metamac.srm.core.common.service.utils.shared.CodelistStreamMessageUtils;
 import org.siemac.metamac.srm.core.enume.domain.ProcStatusEnum;
 import org.siemac.metamac.srm.core.stream.mappers.impl.CodelistDo2AvroMapper;
 import org.siemac.metamac.srm.core.enume.domain.StreamMessageStatusEnum;
@@ -17,6 +18,7 @@ import org.siemac.metamac.srm.core.serviceapi.StreamMessagingService.StreamMessa
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component("codelistStreamMessagingCallback")
@@ -58,7 +60,16 @@ class CodelistStreamMessagingCallbackImpl implements StreamMessagingCallback<Cod
                 .rbrace()
                 .build();
         // @formatter:on
-        return codelistVersionMetamacRepository.findByCondition(criteria, PagingParameter.noLimits()).getValues();
+        List<CodelistVersionMetamac> pendingOrFailed = codelistVersionMetamacRepository.findByCondition(criteria, PagingParameter.noLimits()).getValues();
+
+        // The retry calls sendMessage directly, so the sending rule is applied here (e.g. restricted published externally is left out)
+        List<CodelistVersionMetamac> toResend = new ArrayList<>();
+        for (CodelistVersionMetamac codelistVersion : pendingOrFailed) {
+            if (CodelistStreamMessageUtils.canSendCodelistStreamMessage(codelistVersion.getAccessType(), codelistVersion.getLifeCycleMetadata().getProcStatus())) {
+                toResend.add(codelistVersion);
+            }
+        }
+        return toResend;
     }
 
     @Override

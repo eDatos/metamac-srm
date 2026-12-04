@@ -115,7 +115,8 @@
       },
       {
         "name": "variable",
-        "type": "RelatedResourceAvro"
+        "type": ["null", "RelatedResourceAvro"],
+        "default": null
       },
       {
         "name": "visualizerHtmlLink",

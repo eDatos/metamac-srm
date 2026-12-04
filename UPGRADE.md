@@ -8,7 +8,7 @@
 
 *Se deberá realizar primero la actualización de la versión 1.0.0 a la 2.0.0 y luego desde la 2.0.0 a la 3.0.0*
 
-## 8.22.0 a 8.22.1-SNAPSHOT
+## 8.22.0 a 8.23.0
 **Atención, orden de despliegue (todas las instalaciones):** el campo `variable` del esquema Avro de las clasificaciones (`codelist.avsc`) ahora admite valores nulos, y las clasificaciones restringidas (incluidas las no normalizadas) se envían a Kafka al publicarse internamente. Un consumidor con el esquema anterior no puede leer un mensaje con `variable = null`.
 
 - Desplegar los tres consumidores antes que SRM: edatos-publisher, metamac-statistical-resources e indicators, todos con `metamac-srm-kafka` de la versión actual.
